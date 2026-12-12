@@ -12,6 +12,7 @@ func _ready() -> void:
 	_test_lobby_selection()
 	_test_difficulty()
 	_test_lobby_difficulty()
+	_test_room_options()
 	finish()
 
 
@@ -117,3 +118,36 @@ func _test_lobby_difficulty() -> void:
 	host.set_difficulty("impossible")
 	hub.pump()
 	check(host.lobby_difficulty == "hard" and host.last_error == "bad_difficulty", "mức lạ bị từ chối")
+
+
+func _test_room_options() -> void:
+	var hub: NetTestHub = NetTestHub.make(_balance.duplicate(true), _registry, 12)
+	var host: NetClient = hub.add_host_client("Host")
+	var guest: NetClient = hub.add_client(11, "Guest")
+	hub.pump()
+	host.set_option("lives", 5)
+	host.set_option("turn_seconds", 0)
+	host.set_option("traps_enabled", false)
+	hub.pump()
+	check(Ser.get_int(guest.lobby_options, "lives") == 5 and Ser.get_int(guest.lobby_options, "turn_seconds") == 0, "host đổi mạng và giờ lượt, khách thấy")
+	check(not Ser.get_bool(guest.lobby_options, "traps_enabled", true), "host tắt Trap, khách thấy")
+	guest.set_option("lives", 1)
+	hub.pump()
+	check(Ser.get_int(host.lobby_options, "lives") == 5, "khách không đổi được tùy chọn")
+	host.set_option("lives", 9)
+	hub.pump()
+	check(Ser.get_int(host.lobby_options, "lives") == 5 and host.last_error == "bad_option", "giá trị ngoài danh sách bị từ chối")
+	var settings: Dictionary = _balance.duplicate(true)
+	settings["traps_enabled"] = false
+	settings["events_enabled"] = false
+	var names: Array[String] = ["A", "B"]
+	var e: RuleEngine = RuleEngine.create(settings, names, 5, _registry)
+	check(not e.registry.has_card(&"trap") and not e.registry.has_card(&"event"), "tắt Trap/Event: thẻ bị loại khỏi danh mục của ván")
+	check(_registry.has_card(&"trap") and _registry.has_card(&"event"), "danh mục gốc không bị sửa")
+	var drawn_banned: int = 0
+	var rng: Rng = Rng.new(2)
+	for i: int in 400:
+		var id: StringName = e.registry.draw_card(rng, &"jaw", false)
+		if id == &"trap" or id == &"event":
+			drawn_banned += 1
+	check(drawn_banned == 0, "không rút được Trap/Event khi đã tắt")

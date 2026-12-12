@@ -20,6 +20,7 @@ var lobby: Array[Dictionary] = []
 var max_players: int = 5
 var lobby_machine: String = "jaw"
 var lobby_difficulty: String = "normal"
+var lobby_options: Dictionary = {}
 var is_host: bool = false
 var in_game: bool = false
 var my_id: int = -1
@@ -43,6 +44,10 @@ func set_ready(ready: bool) -> void:
 
 func set_machine(machine_id: String) -> void:
 	_send(NetProtocol.make(NetProtocol.SET_MACHINE, {"machine": machine_id}))
+
+
+func set_option(key: String, value: Variant) -> void:
+	_send(NetProtocol.make(NetProtocol.SET_OPTION, {"key": key, "value": value}))
 
 
 func set_difficulty(level: String) -> void:
@@ -133,6 +138,7 @@ func _on_lobby(msg: Dictionary) -> void:
 	max_players = Ser.get_int(msg, "max", 5)
 	lobby_machine = Ser.get_string(msg, "machine", lobby_machine)
 	lobby_difficulty = Ser.get_string(msg, "difficulty", lobby_difficulty)
+	lobby_options = Ser.get_dict(msg, "options")
 	room_code = Ser.get_string(msg, "code", room_code)
 	for m: Dictionary in lobby:
 		if Ser.get_string(m, "name") == player_name:

@@ -47,6 +47,17 @@ func _load_dict(root: Dictionary) -> void:
 		_order.append(def.id)
 
 
+## Bản sao danh mục không có các thẻ này (tùy chọn phòng: tắt Trap/Event). Định nghĩa thẻ dùng chung, không sao chép.
+func without_ids(ids: Array[StringName]) -> CardRegistry:
+	var reg: CardRegistry = CardRegistry.new()
+	for id: StringName in _order:
+		if not ids.has(id):
+			reg._cards[id] = _cards[id]
+			reg._order.append(id)
+	reg.load_errors = load_errors.duplicate()
+	return reg
+
+
 func get_def(id: StringName) -> CardDef:
 	var v: Variant = _cards.get(id)
 	if v is CardDef:

@@ -15,6 +15,7 @@ func _ready() -> void:
 	_test_box_game()
 	_test_wire_game()
 	_test_doll_game()
+	_test_simon_game()
 	_test_disconnect_takeover()
 	_test_rematch_and_ghost()
 	await _test_enet()
@@ -57,7 +58,7 @@ func _test_protocol() -> void:
 	check(NetProtocol.sanitize_command({"type": "start"}).is_empty(), "loại lệnh lạ bị từ chối")
 	check(NetProtocol.sanitize_command({"type": "pick_cards", "indices": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]}).is_empty(), "danh sách chỉ số quá dài bị từ chối")
 	var press: Dictionary = NetProtocol.sanitize_command({"type": "press", "input": {"action": "press", "index": 4, "junk": 1}})
-	check(Ser.get_dict(press, "input") == {"action": "press", "index": 4}, "lệnh press chỉ giữ action và index")
+	check(Ser.get_dict(press, "input") == {"action": "press", "index": 4, "color": -1}, "lệnh press chỉ giữ action, index và color")
 
 
 # ---------------------------------------------------------------- phòng chờ
@@ -461,3 +462,15 @@ func _test_doll_game() -> void:
 			c.submit(command)
 		hub.pump()
 	check(list[0].view.is_over() and list[0].view.winner_id >= 0, "ván Doll qua mạng có người thắng (%d bước)" % steps)
+
+
+## Máy Simon qua mạng giả: client đọc chuỗi trong view và bấm từng màu.
+func _test_simon_game() -> void:
+	var settings: Dictionary = _balance.duplicate(true)
+	settings["machine"] = "simon"
+	var hub: NetTestHub = NetTestHub.make(settings, _registry, 43)
+	var list: Array[NetClient] = _start_room(hub, 3)
+	check(list[0].view != null and list[0].view.machine_id() == "simon", "client biết ván dùng máy Simon")
+	var steps: int = _drive(hub, list, 20000)
+	check(steps > 0, "ván Simon qua mạng chạy xong (%d bước)" % steps)
+	check(list[0].view.is_over() and list[0].view.winner_id >= 0, "ván Simon có người thắng")

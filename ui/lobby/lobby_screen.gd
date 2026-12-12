@@ -7,8 +7,9 @@ signal start_pressed
 signal leave_pressed
 signal machine_chosen(machine_id: String)
 signal difficulty_chosen(level: String)
+signal option_chosen(key: String, value: Variant)
 
-const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "rotate"]
+const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "simon", "rotate"]
 const LEVELS: Array[String] = ["relaxed", "normal", "hard", "extreme"]
 
 var client: NetClient = null
@@ -21,6 +22,7 @@ var _ready_btn: Button
 var _start: Button
 var _machine_btn: Button
 var _difficulty_btn: Button
+var _option_btns: Dictionary = {}
 var _leave: Button
 var _is_ready: bool = false
 
@@ -57,6 +59,15 @@ func _ready() -> void:
 	column.add_child(_hint)
 	_machine_btn = _button(column, _on_machine)
 	_difficulty_btn = _button(column, _on_difficulty)
+	var options_row: GridContainer = GridContainer.new()
+	options_row.columns = 2
+	options_row.add_theme_constant_override("h_separation", 8)
+	options_row.add_theme_constant_override("v_separation", 8)
+	column.add_child(options_row)
+	for key: String in HostSession.OPTIONS.keys():
+		var btn: Button = _button(options_row, _on_option.bind(key))
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_option_btns[key] = btn
 	_ready_btn = _button(column, _on_ready)
 	_start = _button(column, func() -> void: start_pressed.emit())
 	_leave = _button(column, func() -> void: leave_pressed.emit())
@@ -76,6 +87,38 @@ func bind(p_client: NetClient) -> void:
 	client.lobby_changed.connect(refresh)
 	client.error_received.connect(func(code: String) -> void: _hint.text = EventText.error_text(code))
 	refresh()
+
+
+func _option_value(key: String) -> Variant:
+	var allowed: Array = HostSession.OPTIONS[key]
+	var value: Variant = client.lobby_options.get(key, allowed[0])
+	if value is float:
+		var f: float = value
+		return roundi(f)
+	return value
+
+
+func _option_text(key: String) -> String:
+	var value: Variant = _option_value(key)
+	match key:
+		"lives":
+			return EventText.t("OPT_LIVES") % str(value)
+		"turn_seconds":
+			var seconds: int = value if value is int else 0
+			return EventText.t("OPT_TURN") % (str(seconds) + "s" if seconds > 0 else EventText.t("OPT_NONE"))
+		"traps_enabled":
+			return EventText.t("OPT_TRAPS") % EventText.t("OPT_ON" if value == true else "OPT_OFF")
+		_:
+			return EventText.t("OPT_EVENTS") % EventText.t("OPT_ON" if value == true else "OPT_OFF")
+
+
+func _on_option(key: String) -> void:
+	if client == null or not client.is_host:
+		return
+	var allowed: Array = HostSession.OPTIONS[key]
+	var current: Variant = _option_value(key)
+	var index: int = allowed.find(current)
+	option_chosen.emit(key, allowed[(index + 1) % allowed.size()])
 
 
 func _on_difficulty() -> void:
@@ -115,6 +158,10 @@ func refresh() -> void:
 	_machine_btn.disabled = not client.is_host
 	_difficulty_btn.text = EventText.t("UI_DIFFICULTY") % EventText.t("LEVEL_" + client.lobby_difficulty.to_upper())
 	_difficulty_btn.disabled = not client.is_host
+	for key: String in _option_btns.keys():
+		var btn: Button = _option_btns[key]
+		btn.text = _option_text(key)
+		btn.disabled = not client.is_host
 	_ready_btn.visible = not client.is_host
 	_ready_btn.text = EventText.t("UI_NOT_READY") if _is_ready else EventText.t("UI_READY")
 	_start.visible = client.is_host

@@ -206,6 +206,8 @@ func _choose_press(engine: RuleEngine, me: PlayerState) -> Dictionary:
 		return {"action": WireMachine.ACTION_AUTO_RUN}
 	if engine.machine.get_id() == &"doll":
 		return {"action": DollMachine.ACTION_AUTO_RUN}
+	if engine.machine.get_id() == &"simon":
+		return {"action": SimonMachine.ACTION_AUTO_RUN}
 	if engine.machine.get_id() != &"jaw":
 		return engine.machine.random_input(rng)
 	var open: Array[int] = _unpressed(engine)

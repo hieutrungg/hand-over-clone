@@ -181,6 +181,7 @@ func _open_lobby() -> void:
 	_lobby.start_pressed.connect(_client.request_start)
 	_lobby.machine_chosen.connect(_client.set_machine)
 	_lobby.difficulty_chosen.connect(_client.set_difficulty)
+	_lobby.option_chosen.connect(_client.set_option)
 	_lobby.leave_pressed.connect(func() -> void:
 		if _client != null:
 			_client.leave()

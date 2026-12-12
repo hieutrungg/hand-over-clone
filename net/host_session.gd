@@ -62,6 +62,8 @@ func handle(peer: int, msg: Dictionary) -> void:
 			_on_set_machine(peer, msg)
 		NetProtocol.SET_DIFFICULTY:
 			_on_set_difficulty(peer, msg)
+		NetProtocol.SET_OPTION:
+			_on_set_option(peer, msg)
 		NetProtocol.START:
 			_on_start(peer)
 		NetProtocol.COMMAND:
@@ -100,6 +102,49 @@ func _on_join(peer: int, msg: Dictionary) -> void:
 		return
 	_add_member(peer, Ser.get_string(msg, "name"))
 	_welcome(peer)
+	_broadcast_lobby()
+
+
+## Các tùy chọn phòng host được đổi: khóa -> giá trị cho phép.
+const OPTIONS: Dictionary = {
+	"lives": [1, 2, 3, 4, 5],
+	"turn_seconds": [10, 15, 20, 30, 0],
+	"traps_enabled": [true, false],
+	"events_enabled": [true, false],
+}
+
+
+func option_values() -> Dictionary:
+	var d: Dictionary = {}
+	for key: String in OPTIONS.keys():
+		var allowed: Array = OPTIONS[key]
+		d[key] = settings.get(key, allowed[0])
+	return d
+
+
+func _on_set_option(peer: int, msg: Dictionary) -> void:
+	if peer != HOST_PEER or engine != null:
+		return
+	var key: String = Ser.get_string(msg, "key")
+	if not OPTIONS.has(key):
+		_error(peer, "bad_option")
+		return
+	var allowed: Array = OPTIONS[key]
+	var value: Variant = msg.get("value")
+	var ok: bool = false
+	for candidate: Variant in allowed:
+		if typeof(candidate) == typeof(value) and candidate == value:
+			ok = true
+		elif candidate is int and value is float:
+			var f: float = value
+			var ci: int = candidate
+			if is_equal_approx(f, float(ci)):
+				value = ci
+				ok = true
+	if not ok:
+		_error(peer, "bad_option")
+		return
+	settings[key] = value
 	_broadcast_lobby()
 
 
@@ -248,6 +293,7 @@ func _broadcast_lobby() -> void:
 			"code": code,
 			"machine": Ser.get_string(settings, "machine", "jaw"),
 			"difficulty": Ser.get_string(settings, "difficulty_level", "normal"),
+			"options": option_values(),
 		}))
 
 

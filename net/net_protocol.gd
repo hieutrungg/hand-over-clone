@@ -14,6 +14,7 @@ const LEAVE: String = "leave"
 const REMATCH: String = "rematch"    # chỉ host, khi ván đã kết thúc
 const SET_MACHINE: String = "set_machine" # {machine}, chỉ host, chỉ ở phòng chờ
 const SET_DIFFICULTY: String = "set_difficulty" # {level}, chỉ host, chỉ ở phòng chờ
+const SET_OPTION: String = "set_option" # {key, value}, chỉ host, chỉ ở phòng chờ
 
 # Host -> client
 const WELCOME: String = "welcome"    # {code, player_slot}
@@ -83,7 +84,7 @@ static func sanitize_command(raw: Dictionary) -> Dictionary:
 				var action: String = Ser.get_string(input, "action").left(20)
 				if action == WireMachine.ACTION_AUTO_RUN:
 					return {}  # chỉ bot của host được chạy cả đoạn
-				clean["input"] = {"action": action, "index": Ser.get_int(input, "index", -1)}
+				clean["input"] = {"action": action, "index": Ser.get_int(input, "index", -1), "color": Ser.get_int(input, "color", -1)}
 				if action == WireMachine.ACTION_MOVE:
 					var wx: float = Ser.get_float(input, "x", -1.0)
 					var wy: float = Ser.get_float(input, "y", -1.0)

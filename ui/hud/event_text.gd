@@ -128,6 +128,10 @@ static func format(e: GameEvent, ctx: Dictionary) -> String:
 			return ""
 		GameEvent.DOLL_CAUGHT:
 			return t("MSG_DOLL_CAUGHT") % who
+		GameEvent.SIMON_WRONG:
+			return t("MSG_SIMON_WRONG") % who
+		GameEvent.SIMON_DONE:
+			return t("MSG_SIMON_DONE") % [who, Ser.get_int(d, "length")]
 		GameEvent.WIRE_TOUCH:
 			return t("MSG_WIRE_TOUCH") % who
 		GameEvent.WIRE_CHECKPOINT:

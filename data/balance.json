@@ -3,6 +3,8 @@
   "lives": 3,
   "hands": 2,
   "turn_seconds": 30,
+  "traps_enabled": true,
+  "events_enabled": true,
   "timeout_policy": "random_press",
   "hand_target": 3,
   "offered_cards": 5,
@@ -13,6 +15,7 @@
   "jaw":  { "rows": 3, "cols": 6, "mines": 1, "endgame_extra_mine_at": 2 },
   "box":  { "clicks_required": 6, "pressure_plus": 3, "relief_minus": 3, "threshold": 40, "gain": 4, "weaken_tension": 10, "weaken_multiplier": 0.15, "strengthen_multiplier": 0.25, "multiplier_min": 0.5, "multiplier_max": 2.0 },
   "doll": { "grace_ms_start": 400, "grace_step": 100, "cycle_min_s": 1.5, "cycle_max_s": 4.0, "steps_required": 6, "lives_lost_on_caught": 1, "bot_caught_chance": 0.15 },
+  "simon": { "start_len": 3, "max_len": 9, "lives_lost_on_wrong": 1, "bot_recall": 0.93 },
   "wire": {
     "points_unit": 1000,
     "lives_lost_on_touch": 1, "time_limit_s": 20, "tolerance": 0.046875, "max_step": 0.05, "checkpoint_length": 0.55, "bot_touch_chance": 0.2,

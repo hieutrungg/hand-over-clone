@@ -53,7 +53,7 @@ var _last_gesture: Dictionary = {}
 
 
 ## Thứ tự máy khi `settings.machine` = "rotate": vòng 1 máy đầu, vòng 2 máy kế...
-const ROTATION: Array[String] = ["jaw", "box", "wire", "doll"]
+const ROTATION: Array[String] = ["jaw", "box", "wire", "doll", "simon"]
 const ROTATE: String = "rotate"
 
 
@@ -67,6 +67,8 @@ static func make_machine(machine_id: String) -> Machine:
 			return WireMachine.new()
 		"doll":
 			return DollMachine.new()
+		"simon":
+			return SimonMachine.new()
 	return null
 
 
@@ -80,7 +82,12 @@ static func create(p_settings: Dictionary, names: Array[String], p_seed: int, p_
 	if chosen == null:
 		return null
 	engine.match_state = MatchState.create(p_settings, names, p_seed)
-	engine.registry = p_registry
+	var banned: Array[StringName] = []
+	if not Ser.get_bool(p_settings, "traps_enabled", true):
+		banned.append(&"trap")
+	if not Ser.get_bool(p_settings, "events_enabled", true):
+		banned.append(&"event")
+	engine.registry = p_registry.without_ids(banned) if not banned.is_empty() else p_registry
 	engine.machine = chosen
 	engine.rng = Rng.new(p_seed)
 	engine.cc = CardContext.make(engine.match_state, chosen, engine.rng, p_registry)
@@ -263,6 +270,8 @@ func machine_config() -> Dictionary:
 			cfg["grace_ms_start"] = Ser.get_float(cfg, "grace_ms_start", 400.0) / m
 		"wire":
 			cfg["tolerance"] = Ser.get_float(cfg, "tolerance", 0.046875) / m
+		"simon":
+			cfg["bot_recall"] = pow(Ser.get_float(cfg, "bot_recall", 0.93), m)
 	return cfg
 
 # ---------------------------------------------------------------- draft

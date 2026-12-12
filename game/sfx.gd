@@ -122,6 +122,12 @@ func play_for_events(events: Array[GameEvent], my_id: int) -> void:
 				play(CLICK, 1.1)
 			GameEvent.WIRE_TOUCH:
 				play(MINE, 1.4)
+			GameEvent.SIMON_PRESS:
+				play(CLICK, 0.8 + 0.2 * float(Ser.get_int(e.data, "color")))
+			GameEvent.SIMON_WRONG:
+				play(MINE, 0.8)
+			GameEvent.SIMON_DONE:
+				play(SAFE)
 			GameEvent.WIRE_CHECKPOINT, GameEvent.WIRE_DONE:
 				play(SAFE)
 			GameEvent.TRAP_TRIGGERED:

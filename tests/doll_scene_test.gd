@@ -91,7 +91,7 @@ func _test_scene_rotate() -> void:
 		scene.advance(1.0)
 		var id: String = scene.session.view().machine_id()
 		seen[id] = true
-		var shown: int = int(scene.jaw_view.visible) + int(scene.box_view.visible) + int(scene.wire_view.visible) + int(scene.doll_view.visible)
+		var shown: int = int(scene.jaw_view.visible) + int(scene.box_view.visible) + int(scene.wire_view.visible) + int(scene.doll_view.visible) + int(scene.simon_view.visible)
 		if shown != 1 and scene.session.engine.phase == RuleEngine.Phase.TURN:
 			check(false, "chỉ một máy được hiện (đang hiện %d, máy %s)" % [shown, id])
 			break

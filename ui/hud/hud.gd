@@ -207,6 +207,13 @@ func refresh(view: GameView) -> void:
 			EventText.t("HUD_DOLL_RED" if Ser.get_string(view.machine, "phase") == "red" else "HUD_DOLL_GREEN"),
 		]
 
+	if view.machine_id() == "simon":
+		_info.text += "\n" + EventText.t("HUD_SIMON") % [
+			Ser.get_int(view.machine, "index"),
+			Ser.get_int(view.machine, "length"),
+			Ser.get_int(view.machine, "max_len"),
+		]
+
 	if view.machine_id() == "wire":
 		var length: float = maxf(Ser.get_float(view.machine, "length", 1.0), 0.001)
 		_info.text += "\n" + EventText.t("HUD_WIRE") % [
@@ -260,7 +267,9 @@ func _refresh_prompt(view: GameView) -> void:
 			press_key = "HUD_DOLL_HINT"
 		elif view.machine_id() == "wire":
 			press_key = "HUD_WIRE_HINT"
-		var cards_first: bool = view.presses_done == 0 and not (view.machine_id() in ["wire", "doll"] and (view.played_this_turn > 0 or view.playable.is_empty()))
+		elif view.machine_id() == "simon":
+			press_key = "HUD_SIMON_HINT"
+		var cards_first: bool = view.presses_done == 0 and not (view.machine_id() in ["wire", "doll", "simon"] and (view.played_this_turn > 0 or view.playable.is_empty()))
 		var hint: String = EventText.t("HUD_PLAY_CARDS_HINT") if cards_first else EventText.t(press_key)
 		_prompt.text = hint if notes.is_empty() else "%s\n%s" % [hint, "  ".join(notes)]
 		return

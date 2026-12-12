@@ -11,7 +11,7 @@ func _init() -> void:
 	var balance: Dictionary = _load("res://data/balance.json")
 	var registry: CardRegistry = CardRegistry.load_file("res://data/cards.json")
 	print("máy | người | ván | vòng TB | lượt TB | thắng ghế 0..n-1 (%)")
-	for machine: String in OS.get_environment("BAL_MACHINES").split(",", false) if OS.has_environment("BAL_MACHINES") else ["jaw", "box", "wire", "doll", "rotate"]:
+	for machine: String in OS.get_environment("BAL_MACHINES").split(",", false) if OS.has_environment("BAL_MACHINES") else ["jaw", "box", "wire", "doll", "simon", "rotate"]:
 		for players: int in [2, 3, 4, 5]:
 			_run(balance, registry, machine, players, games)
 	quit()

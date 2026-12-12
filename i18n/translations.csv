@@ -212,3 +212,23 @@ HELP_WIRE,"Hold the ring and guide it along the wire to the yellow marker. Touch
 HELP_DOLL,"Click the big button while the doll faces away. Moving on red costs a life.","Bấm nút lớn khi búp bê quay lưng. Cử động lúc đỏ là mất 1 mạng."
 HELP_ROTATE,"The machine changes every round.","Mỗi vòng đổi một máy."
 ERR_BAD_DIFFICULTY,Unknown difficulty,Độ khó không có
+MACHINE_SIMON,Simon (memory),Simon (ghi nhớ)
+HUD_SIMON,Sequence %d/%d   Round ends at %d,Chuỗi %d/%d   Vòng kết thúc ở độ dài %d
+HUD_SIMON_HINT,Watch the lights then repeat the whole sequence: click the pads or use the arrow keys,Xem đèn nháy rồi bấm lại cả chuỗi: bấm ô màu hoặc dùng phím mũi tên
+MSG_SIMON_WRONG,%s pressed the wrong color,%s bấm sai màu
+MSG_SIMON_DONE,%s repeated the sequence (%d),%s nhắc lại đúng chuỗi (%d)
+HELP_SIMON,"Repeat the flashing sequence in full on your turn. Success makes it one color longer for the next player; a wrong color costs a life.","Nhắc lại đúng cả chuỗi đèn nháy trong lượt của bạn. Đúng thì chuỗi dài thêm một màu cho người kế; sai một màu là mất 1 mạng."
+OPT_LIVES,Lives: %s,Mạng: %s
+OPT_TURN,Turn timer: %s,Giờ lượt: %s
+OPT_NONE,none,không giới hạn
+OPT_TRAPS,Trap cards: %s,Thẻ Trap: %s
+OPT_EVENTS,Event cards: %s,Thẻ Event: %s
+OPT_ON,on,bật
+OPT_OFF,off,tắt
+ERR_BAD_OPTION,Option not allowed,Tùy chọn không hợp lệ
+CARD_ECHO,Echo,Vang vọng
+CARD_ECHO_DESC,Replay the flashing sequence for everyone.,Phát lại chuỗi đèn nháy cho mọi người.
+CARD_SHORTEN,Shorten,Rút gọn
+CARD_SHORTEN_DESC,Remove the last color from the sequence for your turn only.,Bỏ màu cuối của chuỗi trong lượt này của bạn.
+CARD_STRETCH,Stretch,Kéo dài
+CARD_STRETCH_DESC,The next player must repeat one extra random color this turn.,Người kế phải bấm thêm một màu ngẫu nhiên trong lượt của họ.

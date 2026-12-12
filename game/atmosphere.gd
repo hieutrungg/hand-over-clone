@@ -14,7 +14,7 @@ static func configure(env: Environment) -> void:
 	env.glow_hdr_threshold = 1.1
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.16, 0.1, 0.07)
-	env.fog_density = 0.035
+	env.fog_density = 0.022
 	env.ssao_enabled = true
 	env.ssao_radius = 0.8
 	env.ssao_intensity = 2.2
@@ -73,6 +73,7 @@ static func build_room(parent: Node3D) -> void:
 	for z: float in [-4.0, 0.0, 4.0]:
 		_box(parent, Vector3(16, 0.3, 0.35), Vector3(0, 4.9, z), trim_mat)
 	_build_hanging_lamp(parent)
+	build_decor(parent)
 
 
 ## Đèn treo: dây, chao kim loại, bóng sáng (phát sáng cho glow).
@@ -129,3 +130,50 @@ static func build_vignette(layer: CanvasLayer) -> void:
 	mat.shader = shader
 	rect.material = mat
 	layer.add_child(rect)
+
+
+## Bày biện căn phòng bằng mô hình CC0 (Poly Haven). Mỗi mục: id, vị trí, góc quay Y (độ), tỉ lệ.
+## Thiếu file thì bỏ qua mục đó. Tường sau z = -7 nhìn về +Z; tường trái x = -7 nhìn về +X; tường phải x = 7 nhìn về -X.
+const DECOR: Array[Dictionary] = [
+	{"id": "GothicCabinet_01", "pos": Vector3(-3.6, 0, -6.4), "yaw": 0.0, "scale": 1.0},
+	{"id": "wooden_bookshelf_worn", "pos": Vector3(0.2, 0, -6.6), "yaw": 0.0, "scale": 1.3},
+	{"id": "vintage_grandfather_clock_01", "pos": Vector3(3.6, 0, -6.6), "yaw": 0.0, "scale": 1.15},
+	{"id": "ornate_mirror_01", "pos": Vector3(-3.6, 2.9, -6.85), "yaw": 0.0, "scale": 1.5},
+	{"id": "hanging_picture_frame_01", "pos": Vector3(0.2, 3.1, -6.85), "yaw": 0.0, "scale": 1.5},
+	{"id": "vintage_telephone_wall_clock", "pos": Vector3(2.0, 3.0, -6.85), "yaw": 0.0, "scale": 1.4},
+	{"id": "marble_bust_01", "pos": Vector3(-3.6, 2.36, -6.4), "yaw": 15.0, "scale": 1.3},
+	{"id": "ClassicNightstand_01", "pos": Vector3(-6.5, 0, -3.0), "yaw": 90.0, "scale": 1.4},
+	{"id": "brass_candleholders", "pos": Vector3(-6.5, 0.98, -3.0), "yaw": 90.0, "scale": 0.9},
+	{"id": "Rockingchair_01", "pos": Vector3(-6.0, 0, 0.5), "yaw": 70.0, "scale": 1.3},
+	{"id": "potted_plant_01", "pos": Vector3(-6.4, 0, 3.8), "yaw": 0.0, "scale": 1.3},
+	{"id": "Television_01", "pos": Vector3(6.4, 0.98, -3.0), "yaw": -90.0, "scale": 1.5},
+	{"id": "ClassicNightstand_01", "pos": Vector3(6.5, 0, -3.0), "yaw": -90.0, "scale": 1.4},
+	{"id": "metal_tool_chest", "pos": Vector3(6.3, 0, 0.2), "yaw": -90.0, "scale": 1.5},
+	{"id": "drill_press_01", "pos": Vector3(6.2, 0, 2.6), "yaw": -90.0, "scale": 1.3},
+	{"id": "wicker_basket_01", "pos": Vector3(6.2, 0, 4.4), "yaw": -60.0, "scale": 1.6},
+	{"id": "boombox", "pos": Vector3(2.6, 0.0, -5.3), "yaw": 0.0, "scale": 1.0},
+]
+
+
+static func build_decor(parent: Node3D) -> int:
+	var placed: int = 0
+	for item: Dictionary in DECOR:
+		var model: Node3D = Props.polyhaven(Ser.get_string(item, "id"))
+		if model == null:
+			continue
+		var pos: Vector3 = item["pos"]
+		var s: float = Ser.get_float(item, "scale", 1.0)
+		model.position = pos
+		model.rotation.y = deg_to_rad(Ser.get_float(item, "yaw"))
+		model.scale = Vector3.ONE * s
+		parent.add_child(model)
+		placed += 1
+	# Hai nguồn sáng ấm nhỏ cạnh nến và TV để góc phòng không chìm hẳn trong bóng tối.
+	for p: Vector3 in [Vector3(-5.8, 1.6, -3.0), Vector3(5.6, 1.6, -3.0), Vector3(0.0, 2.2, -5.4)]:
+		var l: OmniLight3D = OmniLight3D.new()
+		l.position = p
+		l.light_color = Color(1.0, 0.7, 0.4)
+		l.light_energy = 0.9
+		l.omni_range = 5.0
+		parent.add_child(l)
+	return placed

@@ -28,6 +28,7 @@ var result: ResultScreen
 var jaw_view: JawView
 var box_view: BoxView
 var wire_view: WireView
+var simon_view: SimonView
 var pause_menu: PauseMenu
 var _paused: bool = false
 var doll_view: DollView
@@ -175,6 +176,13 @@ func _build_world() -> void:
 	doll_view.visible = false
 	add_child(doll_view)
 	doll_view.step_clicked.connect(_on_doll_step)
+
+	simon_view = SimonView.new()
+	simon_view.position = Vector3(0, 0.77, 0)
+	simon_view.scale = Vector3(1.3, 1.3, 1.3)
+	simon_view.visible = false
+	add_child(simon_view)
+	simon_view.color_clicked.connect(_on_simon_color)
 
 	wire_view = WireView.new()
 	wire_view.position = Vector3(0, 0.77, 0)
@@ -401,12 +409,15 @@ func _sync_machine(view: GameView) -> void:
 	box_view.visible = id == "box"
 	wire_view.visible = id == "wire"
 	doll_view.visible = id == "doll"
-	if id == "box" or id == "wire" or id == "doll":
+	simon_view.visible = id == "simon"
+	if id == "box" or id == "wire" or id == "doll" or id == "simon":
 		jaw_view.clear()
 		if id == "box":
 			box_view.apply_view(view.machine)
 		elif id == "wire":
 			wire_view.apply_view(view.machine)
+		elif id == "simon":
+			simon_view.apply_view(view.machine)
 		else:
 			doll_view.apply_view(view.machine)
 		return
@@ -545,6 +556,15 @@ func _is_doll() -> bool:
 	return view != null and view.machine_id() == "doll"
 
 
+func _is_simon() -> bool:
+	var view: GameView = _view()
+	return view != null and view.machine_id() == "simon"
+
+
+func _on_simon_color(color: int) -> void:
+	_submit({"type": "press", "input": {"action": "press", "color": color}})
+
+
 func _on_doll_step() -> void:
 	_submit({"type": "press", "input": {"action": "advance"}})
 
@@ -603,6 +623,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			if click.pressed and click.button_index == MOUSE_BUTTON_LEFT and doll_view.button_hit_at(camera, click.position):
 				doll_view.click_step()
 			return
+		if _is_simon():
+			if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+				simon_view.click_color(simon_view.color_hit_at(camera, click.position))
+			return
 		if _is_wire() and click.button_index == MOUSE_BUTTON_LEFT:
 			_wire_grab(click.pressed, click.position)
 			return
@@ -628,6 +652,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var view: GameView = _view()
 		if key.keycode == KEY_SPACE and _is_box():
 			box_view.click_crank(true)
+		elif _is_simon() and key.keycode in [KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT]:
+			simon_view.click_color([KEY_UP, KEY_RIGHT, KEY_DOWN, KEY_LEFT].find(key.keycode))
 		elif key.keycode == KEY_SPACE and _is_doll():
 			doll_view.click_step()
 		elif key.keycode == KEY_F and view != null and view.infant_target == view.my_id:
@@ -722,6 +748,11 @@ func _play_effects(events: Array[GameEvent]) -> void:
 				_shake = maxf(_shake, 0.3)
 			GameEvent.WIRE_TOUCH:
 				wire_view.flash_touch()
+				_shake = maxf(_shake, 0.25)
+			GameEvent.SIMON_PRESS:
+				simon_view.flash(Ser.get_int(e.data, "color"))
+			GameEvent.SIMON_WRONG:
+				simon_view.flash_wrong()
 				_shake = maxf(_shake, 0.25)
 			GameEvent.BUTTON_PRESSED:
 				if Ser.get_string(e.data, "result") == "mine":

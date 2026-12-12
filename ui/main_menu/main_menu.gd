@@ -20,7 +20,7 @@ var _machine_btn: Button
 var _difficulty_btn: Button
 var _difficulty: String = "normal"
 const LEVELS: Array[String] = ["relaxed", "normal", "hard", "extreme"]
-const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "rotate"]
+const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "simon", "rotate"]
 var _machine: String = "jaw"
 var _host: Button
 var _join: Button

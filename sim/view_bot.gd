@@ -25,6 +25,8 @@ static func command_for(view: GameView) -> Dictionary:
 			return {"type": "press", "input": {"action": "crank"}}
 		if view.machine_id() == "wire":
 			return ViewBot.wire_command(view.machine)
+		if view.machine_id() == "simon":
+			return ViewBot.simon_command(view.machine)
 		if view.machine_id() == "doll":
 			if Ser.get_string(view.machine, "phase") != DollMachine.GREEN:
 				# Bot máy khách hơi hấp tấp (2% mỗi lần gọi) để ván tự chơi có người bị bắt và kết thúc được.
@@ -36,6 +38,18 @@ static func command_for(view: GameView) -> Dictionary:
 		if not open.is_empty():
 			return {"type": "press", "index": open[0]}
 	return {}
+
+
+## Bot Simon: bấm màu kế tiếp của chuỗi; 3% mỗi lệnh bấm nhầm để ván tự chơi có người mất mạng.
+static func simon_command(machine: Dictionary) -> Dictionary:
+	var seq: Array = Ser.get_array(machine, "sequence")
+	var index: int = Ser.get_int(machine, "index")
+	if index < 0 or index >= seq.size():
+		return {}
+	var color: int = Ser.get_int({"c": seq[index]}, "c")
+	if randf() < 0.03:
+		color = (color + 1) % SimonMachine.COLOR_COUNT
+	return {"type": "press", "input": {"action": SimonMachine.ACTION_PRESS, "color": color}}
 
 
 ## Bot nhìn vòng dây: mỗi lệnh đi một bước dọc dây (khớp luật host: bước tối đa `max_step`).

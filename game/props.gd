@@ -11,6 +11,11 @@ const CHARACTERS: Array[String] = [
 ]
 
 
+## Mô hình Poly Haven (bản 1k) trong assets/models/<id>/<id>_1k.gltf.
+static func polyhaven(id: String) -> Node3D:
+	return load_model("res://assets/models/%s/%s_1k.gltf" % [id, id])
+
+
 static func load_model(path: String) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null

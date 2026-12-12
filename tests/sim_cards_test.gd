@@ -96,7 +96,7 @@ func _play(cc: CardContext, player_id: int, card_id: StringName) -> Array[GameEv
 
 func _test_registry() -> void:
 	check(_registry.load_errors.is_empty(), "cards.json loads without errors")
-	check(_registry.all_ids().size() == 26, "26 cards in cards.json")
+	check(_registry.all_ids().size() == 29, "29 cards in cards.json (26 gốc + 3 thẻ Simon)")
 	var errors: Array[String] = _registry.validate()
 	for msg: String in errors:
 		check(false, "cards.json invalid: %s" % msg)
