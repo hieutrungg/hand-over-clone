@@ -1,0 +1,202 @@
+keys,en,vi
+UI_PLAY,Play,Chơi
+CARD_SCAN,Scan,Quét
+CARD_SCAN_DESC,Only you see the state of one random button until the end of your turn.,Chỉ bạn thấy trạng thái một nút ngẫu nhiên đến hết lượt.
+CARD_HINT,Hint,Gợi ý
+CARD_HINT_DESC,Only you see one mine until the end of your turn.,Chỉ bạn thấy vị trí một mìn đến hết lượt.
+CARD_PASS,Pass,Bỏ lượt
+CARD_PASS_DESC,End your turn right away.,Kết thúc lượt ngay.
+CARD_CLEANSE,Cleanse,Tẩy
+CARD_CLEANSE_DESC,Remove every harmful effect from you. Mines stay.,Gỡ mọi hiệu ứng xấu trên bạn. Mìn không bị gỡ.
+CARD_RESCUE,Rescue,Cứu
+CARD_RESCUE_DESC,Protects your next press this turn. If it is a mine the round still ends.,Bảo vệ lần bấm kế tiếp trong lượt. Nếu là mìn thì vòng vẫn kết thúc.
+CARD_REMOVAL,Removal,Gỡ mìn
+CARD_REMOVAL_DESC,Remove one mine if at least two remain.,Gỡ một mìn nếu còn ít nhất hai.
+CARD_HEAL,Heal,Hồi máu
+CARD_HEAL_DESC,Restore one life. Not dealt at full health.,Hồi một mạng. Không được chia khi đầy máu.
+CARD_REVERSE,Reverse,Đảo chiều
+CARD_REVERSE_DESC,Reverse the turn direction around the table.,Đảo chiều lượt quanh bàn.
+CARD_MIX_UP,Mix-Up,Xáo nút
+CARD_MIX_UP_DESC,Shuffle which unpressed buttons are mines. Pressed buttons stay.,Xáo nút nào là mìn giữa các nút chưa bấm. Nút đã bấm giữ nguyên.
+CARD_RESET,Reset,Đặt lại
+CARD_RESET_DESC,Pick the next player at random. It can be you.,Chọn ngẫu nhiên người kế tiếp. Có thể là bạn.
+CARD_RETURN,Return,Hoàn thẻ
+CARD_RETURN_DESC,The next card you play comes back to your hand. Not Return or Event.,Thẻ kế tiếp bạn chơi quay về tay. Không dùng với Return và Event.
+CARD_MIMIC,Mimic,Sao chép
+CARD_MIMIC_DESC,Copy the card that was just played. Cannot copy Mimic.,Sao chép thẻ vừa được chơi. Không chép được Mimic.
+CARD_BOUND,Bound,Trói
+CARD_BOUND_DESC,The next player cannot skip their turn. Their Pass does nothing.,Người kế không thể bỏ lượt. Thẻ Bỏ lượt của họ vô hiệu.
+CARD_SILENCE,Silence,Câm lặng
+CARD_SILENCE_DESC,The next player cannot use cards this turn except Cleanse.,Người kế không dùng được thẻ trong lượt này trừ Tẩy.
+CARD_REPLACEMENT,Replacement,Thay thẻ
+CARD_REPLACEMENT_DESC,Swap all your remaining cards for random ones.,Đổi mọi thẻ còn lại của bạn thành thẻ ngẫu nhiên.
+CARD_DOUBLE_TURN,Double Turn,Lượt đôi
+CARD_DOUBLE_TURN_DESC,The next player must press twice. Does not stack.,Người kế phải bấm hai lần. Không cộng dồn.
+CARD_STEAL,Steal,Trộm
+CARD_STEAL_DESC,Take a random card from a random opponent.,Lấy một thẻ ngẫu nhiên từ một đối thủ ngẫu nhiên.
+CARD_SHUFFLE,Shuffle,Đổi bài
+CARD_SHUFFLE_DESC,Every opponent swaps their hand for random cards of the same size.,Mọi đối thủ đổi tay bài thành thẻ ngẫu nhiên với cùng số lượng.
+CARD_SABOTAGE,Sabotage,Gài mìn
+CARD_SABOTAGE_DESC,Add a mine after your turn. It lasts until the round ends.,Thêm một mìn sau lượt của bạn. Mất khi hết vòng.
+CARD_TRAP,Trap,Bẫy
+CARD_TRAP_DESC,The next player may lose a hand on a safe press (20%). One turn only.,Người kế có thể mất một tay khi bấm nút an toàn (20%). Chỉ một lượt.
+CARD_EVENT,Event,Sự kiện
+CARD_EVENT_DESC,A random event strikes the table. It may hit you.,Một sự kiện ngẫu nhiên xảy ra ở bàn. Có thể trúng bạn.
+CARD_PRESSURE,Pressure,Tăng áp
+CARD_PRESSURE_DESC,The next player needs 3 more clicks to finish their turn.,Người kế cần thêm 3 lần quay để xong lượt.
+CARD_RELIEF,Relief,Xả áp
+CARD_RELIEF_DESC,You need 3 fewer clicks to finish your turn.,Bạn cần ít hơn 3 lần quay để xong lượt.
+CARD_WEAKEN,Weaken,Làm yếu
+CARD_WEAKEN_DESC,Lower the tension and the risk of the machine.,Giảm độ căng và rủi ro của máy.
+CARD_STRENGTHEN,Strengthen,Làm mạnh
+CARD_STRENGTHEN_DESC,Raise the tension of the machine until the round ends.,Tăng độ căng của máy đến hết vòng.
+CARD_TRANSFER,Transfer,Chuyển vòng
+CARD_TRANSFER_DESC,Add the clicks you made this turn to the next player's clicks.,Cộng số lần quay bạn đã làm vào lượt của người kế.
+HUD_YOUR_TURN,YOUR TURN,ĐẾN LƯỢT BẠN
+HUD_TURN_OF,%s's turn,Lượt của %s
+HUD_TURN_ENDS_IN,Your turn ends in %d,Lượt của bạn kết thúc sau %d giây
+HUD_PRESS_HINT,Click a button on the machine,Bấm vào một nút trên máy
+HUD_PLAY_CARDS_HINT,Click a card to play it before you press,Bấm một thẻ để dùng trước khi bấm nút
+HUD_WAIT,Waiting for other players...,Đang chờ người chơi khác...
+HUD_ROUND,Round %d,Vòng %d
+HUD_DIRECTION_CW,Direction: clockwise,Chiều: kim đồng hồ
+HUD_DIRECTION_CCW,Direction: counter-clockwise,Chiều: ngược kim đồng hồ
+HUD_LAST_CARD,Last card: %s,Thẻ vừa chơi: %s
+HUD_NONE,none,chưa có
+HUD_PLAYER_ROW,%s | Lives %d | Cards %d,%s | Mạng %d | Thẻ %d
+HUD_GHOST,ghost,bóng ma
+HUD_YOU,you,bạn
+HUD_PRESSES,Presses %d/%d,Đã bấm %d/%d
+HUD_CRANKS,Cranks %d/%d,Đã quay %d/%d
+HUD_PRESSURE,Pressure %.0f / %.0f (x%.2f),Áp suất %.0f / %.0f (x%.2f)
+HUD_CRANK_HINT,Click the crank (right-click or Space = fast),Bấm vào tay quay (chuột phải hoặc Space = quay nhanh)
+HUD_YOUR_HAND,Your hand,Tay bài của bạn
+HUD_NO_CARDS,No cards,Hết thẻ
+HUD_KEYS,[Click] press / play card   [F] react to the child   [1-4] gesture   [W] whisper (ghost)   [Space] crank (Box)   [L] language,[Chuột] bấm nút / dùng thẻ   [F] phản ứng với đứa trẻ   [1-4] cử chỉ   [W] thì thầm (bóng ma)   [Space] quay (máy Box)   [L] đổi ngôn ngữ
+HUD_INFANT_PROMPT,A child attacks you! Press F now!,Đứa trẻ tấn công bạn! Bấm F ngay!
+HUD_KNOWN_MINE,You know button %d is a mine,Bạn biết nút %d là mìn
+HUD_KNOWN_SAFE,You know button %d is safe,Bạn biết nút %d an toàn
+STATUS_SILENCE,Silenced,Bị câm lặng
+STATUS_BOUND,Bound,Bị trói
+STATUS_TRAP,Trapped,Dính bẫy
+STATUS_DOUBLE_TURN,Double turn,Hai lần bấm
+STATUS_RESCUE,Rescue,Được cứu
+STATUS_RETURN,Return,Hoàn lại
+STATUS_PASS,Passing,Bỏ lượt
+STATUS_SABOTAGE,Sabotage,Phá ngầm
+STATUS_INFANT_ATTACK,Attacked by child,Bị đứa trẻ tấn công
+REASON_MINE,a mine,mìn
+REASON_TRAP,a trap,bẫy
+REASON_TIMEOUT,running out of time,hết giờ
+REASON_GUNMAN,a gunman,người cuồng bắn
+REASON_INFANT,a child,đứa trẻ
+REASON_LIVES,no lives left,hết mạng
+WORD_MINE,a mine,mìn
+WORD_SAFE,safe,an toàn
+MSG_MATCH_STARTED,The match begins,Trận đấu bắt đầu
+MSG_ROUND_STARTED,Round %d begins,Vòng %d bắt đầu
+MSG_CARD_USED,%s plays %s,%s dùng thẻ %s
+MSG_CARD_USED_COPY,%s plays %s (copying %s),%s dùng thẻ %s (chép %s)
+MSG_BUTTON_SAFE,%s presses button %d: safe,%s bấm nút %d: an toàn
+MSG_BUTTON_MINE,%s presses button %d: BOOM!,%s bấm nút %d: BÙM!
+MSG_CRANK_PUNCH,%s cranks too far: the glove punches!,%s quay quá tay: găng đấm bật ra!
+MSG_LIFE_LOST,%s loses a hand (%d lives left),%s mất một tay (còn %d mạng)
+MSG_ELIMINATED,%s is out because of %s,%s bị loại vì %s
+MSG_ROUND_ENDED,Round %d ends,Vòng %d kết thúc
+MSG_MATCH_ENDED,%s wins the match!,%s thắng trận!
+MSG_MATCH_DRAW,Nobody survived,Không ai sống sót
+MSG_DIRECTION_CHANGED,The order of turns is reversed,Thứ tự lượt bị đảo chiều
+MSG_RESCUE_USED,%s is saved by Rescue,%s được Rescue cứu
+MSG_TRAP_TRIGGERED,%s's hand is caught in the trap,Tay của %s kẹt trong bẫy
+MSG_TURN_TIMEOUT,%s ran out of time,%s hết giờ
+MSG_EVENT_GUNMAN,A gunman shoots %s,Người cuồng bắn bắn %s
+MSG_EVENT_SPIDERS,Spiders crawl over everyone,Nhện bò khắp mọi người
+MSG_EVENT_INFANT,A child attacks %s,Đứa trẻ tấn công %s
+MSG_SCAN,Scan: button %d is %s,Quét: nút %d là %s
+MSG_HINT,Hint: button %d is a mine,Gợi ý: nút %d là mìn
+MSG_STEAL,You stole %s,Bạn lấy được thẻ %s
+MSG_STOLEN,Someone stole %s from you,Có người lấy mất thẻ %s của bạn
+MSG_DRAFT_PICKED,%s has chosen their cards,%s đã chọn thẻ xong
+ERR_GENERIC,That is not allowed now,Hiện không làm được việc đó
+ERR_SILENCED,You are silenced,Bạn đang bị câm lặng
+ERR_CARD_LIMIT,You already played the maximum cards this turn,Bạn đã dùng đủ số thẻ của lượt này
+ERR_CARD_PHASE_OVER,You can't play cards after pressing,Không dùng thẻ được sau khi đã bấm
+ERR_NOT_YOUR_TURN,It is not your turn,Chưa đến lượt bạn
+ERR_INFANT_PENDING,Deal with the child first,Hãy đối phó với đứa trẻ trước
+ERR_UNSUPPORTED_MACHINE,This card does not work on this machine,Thẻ này không dùng được trên máy này
+UI_DRAFT_TITLE,CHOOSE CARDS %d/%d,CHỌN THẺ %d/%d
+UI_CONFIRM,CONFIRM,XÁC NHẬN
+UI_KEEP,KEEP,GIỮ
+UI_REPLACE,REPLACE,ĐỔI
+UI_KEEP_DESC,Keep your cards and pick more,Giữ thẻ đang có và chọn thêm
+UI_REPLACE_DESC,Throw them away and pick a new hand,Bỏ hết thẻ và chọn bộ mới
+UI_KEEP_REPLACE_TITLE,Keep or replace your cards?,Giữ hay đổi thẻ?
+UI_RESULT_TITLE,MATCH OVER,KẾT THÚC TRẬN
+UI_YOU_WIN,You win!,Bạn thắng!
+UI_YOU_LOSE,%s wins. You lost.,%s thắng. Bạn đã thua.
+UI_ROUNDS_PLAYED,Rounds played: %d,Số vòng đã chơi: %d
+UI_PLAY_AGAIN,Play again,Chơi lại
+UI_MENU_TITLE,TABLE OF HANDS,TABLE OF HANDS
+UI_PLAY_BOTS,Play with bots,Chơi với bot
+UI_MACHINE,Machine: %s,Máy: %s
+MACHINE_JAW,Jaw,Hàm răng
+MACHINE_BOX,Box (crank),Tay quay
+UI_HOST_ROOM,Host a room,Mở phòng
+UI_JOIN_ROOM,Join a room,Vào phòng
+UI_QUIT,Quit,Thoát
+UI_NAME,Your name,Tên của bạn
+UI_ADDRESS,Host address,Địa chỉ host
+UI_ROOM_CODE_INPUT,Room code,Mã phòng
+UI_ROOM_CODE,Room code: %s,Mã phòng: %s
+UI_PORT,Port,Cổng
+UI_READY,READY,SẴN SÀNG
+UI_NOT_READY,Cancel ready,Hủy sẵn sàng
+UI_START_MATCH,Start match,Bắt đầu trận
+UI_LEAVE,Leave,Rời phòng
+UI_BACK,Back,Quay lại
+UI_LOBBY_TITLE,Lobby (%d/%d),Phòng chờ (%d/%d)
+UI_HOST_TAG,host,chủ phòng
+UI_READY_TAG,ready,sẵn sàng
+MSG_CONNECTING,Connecting...,Đang kết nối...
+MSG_CONNECTION_LOST,Connection lost,Mất kết nối
+MSG_LOBBY_WAITING,Waiting for everyone to be ready,Đang chờ mọi người sẵn sàng
+ERR_NOT_ALL_READY,Not everyone is ready,Chưa phải ai cũng sẵn sàng
+ERR_NOT_ENOUGH_PLAYERS,You need at least 2 players,Cần ít nhất 2 người
+ERR_BAD_CODE,Wrong room code,Sai mã phòng
+ERR_FULL,The room is full,Phòng đã đầy
+ERR_IN_PROGRESS,The match has already started,Trận đã bắt đầu
+ERR_BAD_COMMAND,Invalid command,Lệnh không hợp lệ
+ERR_CANT_HOST,Could not open the room (is the port in use?),Không mở được phòng (cổng đang bận?)
+ERR_CANT_JOIN,Could not connect to the host,Không kết nối được tới host
+MSG_GHOST_WHISPER,%s whispers to %s...,%s thì thầm vào tai %s...
+HUD_GHOST_PROMPT,You are a ghost. [W] whisper to the player on turn (%d left),Bạn là bóng ma. [W] thì thầm với người đang giữ lượt (còn %d)
+HUD_GHOST_WATCH,You are a ghost. You can only watch,Bạn là bóng ma. Bạn chỉ có thể xem
+ERR_NOT_GHOST,Only ghosts can whisper,Chỉ bóng ma mới thì thầm được
+ERR_NO_WHISPERS_LEFT,No whispers left this round,Hết lượt thì thầm trong vòng này
+UI_REMATCH,Back to lobby,Về phòng chờ
+GESTURE_1,points,chỉ tay
+GESTURE_2,shows an open hand,xòe bàn tay
+GESTURE_3,clenches a fist,nắm tay lại
+GESTURE_4,waves,vẫy tay
+MSG_GESTURE,%s %s,%s %s
+ERR_GESTURE_COOLDOWN,Slow down,Từ từ thôi
+ERR_BAD_GESTURE,Unknown gesture,Cử chỉ không có
+HUD_WIRE,Wire %.0f%% (next marker %.0f%%),Dây %.0f%% (mốc kế %.0f%%)
+HUD_WIRE_HINT,Hold the left button on the ring and guide it along the wire to the marker,Giữ chuột trái trên vòng và dẫn nó theo dây tới mốc vàng
+MSG_WIRE_TOUCH,%s touches the wire!,%s chạm vào dây!
+MSG_WIRE_CHECKPOINT,%s reaches the marker,%s tới được mốc
+MSG_WIRE_DONE,%s finishes the wire!,%s dẫn xong cả sợi dây!
+MACHINE_WIRE,Buzz Wire,Dây điện
+HUD_DOLL,Steps %d/%d   Light: %s,Bước %d/%d   Đèn: %s
+HUD_DOLL_GREEN,GREEN (go),XANH (được bước)
+HUD_DOLL_RED,RED (freeze!),ĐỎ (đứng im!)
+HUD_DOLL_HINT,Click the big button (or Space) while the doll faces away. Freeze when she turns around,Bấm nút lớn (hoặc Space) khi búp bê quay lưng. Đứng im khi nó quay lại
+MSG_DOLL_CAUGHT,%s moved while the doll was watching!,%s cử động khi búp bê đang nhìn!
+MACHINE_DOLL,Doll,Búp bê
+MACHINE_ROTATE,Rotate (every round),Xoay vòng (mỗi vòng một máy)
+ERR_BAD_MACHINE,Unknown machine,Máy không có
+UI_DIFFICULTY,Difficulty: %s,Độ khó: %s
+LEVEL_RELAXED,Relaxed,Thoải mái
+LEVEL_NORMAL,Normal,Bình thường
+LEVEL_HARD,Hard,Khó
+LEVEL_EXTREME,Extreme,Cực khó

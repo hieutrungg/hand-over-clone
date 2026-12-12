@@ -1,0 +1,211 @@
+class_name Avatar
+extends Node3D
+## Người chơi ngồi quanh bàn, dựng bằng khối cơ bản. Tay mất thì đổi hình; người bị loại thành bóng mờ.
+
+const SKIN: Color = Color(0.86, 0.72, 0.6)
+const BANDAGE: Color = Color(0.92, 0.9, 0.82)
+const BLOOD: Color = Color(0.62, 0.08, 0.08)
+const ARM_DROP: float = 1.2
+const ELBOW_BEND: float = 0.9
+
+var _body: MeshInstance3D
+var _head: MeshInstance3D
+var _hands: Array[MeshInstance3D] = []
+var _label: Label3D
+var _gesture_label: Label3D = null
+var _gesture_serial: int = 0
+var _body_material: StandardMaterial3D
+var _head_material: StandardMaterial3D
+var _hand_materials: Array[StandardMaterial3D] = []
+var _base_color: Color = Color.WHITE
+
+
+## `show_body` = false cho ghế người chơi (góc nhìn thứ nhất: chỉ thấy tay).
+func build(p_name: String, color: Color, show_body: bool, variant: int = 0) -> void:
+	_base_color = color
+	_body_material = _material(color)
+	_head_material = _material(SKIN)
+
+	_body = MeshInstance3D.new()
+	var capsule: CapsuleMesh = CapsuleMesh.new()
+	capsule.radius = 0.38
+	capsule.height = 1.5
+	_body.mesh = capsule
+	_body.material_override = _body_material
+	_body.position = Vector3(0, 0.95, 0.45)
+	_body.visible = show_body
+	add_child(_body)
+
+	_head = MeshInstance3D.new()
+	var sphere: SphereMesh = SphereMesh.new()
+	sphere.radius = 0.26
+	sphere.height = 0.52
+	_head.mesh = sphere
+	_head.material_override = _head_material
+	_head.position = Vector3(0, 1.95, 0.45)
+	_head.visible = show_body
+	add_child(_head)
+	if show_body:
+		_attach_character(variant)
+
+	for side: int in [-1, 1]:
+		var hand: MeshInstance3D = MeshInstance3D.new()
+		var box: BoxMesh = BoxMesh.new()
+		box.size = Vector3(0.22, 0.1, 0.3)
+		hand.mesh = box
+		var material: StandardMaterial3D = _material(SKIN)
+		hand.material_override = material
+		hand.position = Vector3(0.32 * float(side), 0.76, -0.55)
+		add_child(hand)
+		_hands.append(hand)
+		_hand_materials.append(material)
+
+	if show_body:
+		var chair: Node3D = Props.load_model(Props.CHAIR)
+		if chair != null:
+			chair.position = Vector3(0, 0, 0.7)
+			chair.rotation.y = PI
+			chair.scale = Vector3(1.4, 1.4, 1.4)
+			add_child(chair)
+
+	_label = Label3D.new()
+	_label.text = p_name
+	_label.font_size = 48
+	_label.pixel_size = 0.006
+	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_label.no_depth_test = true
+	_label.position = Vector3(0, 2.45, 0.45)
+	_label.visible = show_body
+	add_child(_label)
+
+
+## Thay thân và đầu khối bằng mô hình người (CC0, Quaternius); thiếu file thì giữ khối cơ bản.
+func _attach_character(variant: int) -> void:
+	var model: Node3D = Props.load_model(Props.CHARACTERS[posmod(variant, Props.CHARACTERS.size())])
+	if model == null:
+		return
+	_body.visible = false
+	_head.visible = false
+	model.position = Vector3(0, -0.3, 0.45)
+	model.scale = Vector3(1.15, 1.15, 1.15)
+	model.rotation.y = PI
+	add_child(model)
+	var skeleton: Skeleton3D = _find_skeleton(model)
+	if skeleton != null:
+		_lower_arms(skeleton)
+
+
+func _find_skeleton(node: Node) -> Skeleton3D:
+	if node is Skeleton3D:
+		var found: Skeleton3D = node
+		return found
+	for child: Node in node.get_children():
+		var result: Skeleton3D = _find_skeleton(child)
+		if result != null:
+			return result
+	return null
+
+
+## Mô hình dựng tư thế chữ T; hạ hai cánh tay xuống và gập khuỷu về phía bàn.
+func _lower_arms(skeleton: Skeleton3D) -> void:
+	for side: String in ["l", "r"]:
+		var sign: float = 1.0 if side == "l" else -1.0
+		var upper: int = skeleton.find_bone("upperarm_" + side)
+		var lower: int = skeleton.find_bone("lowerarm_" + side)
+		if upper >= 0:
+			skeleton.set_bone_pose_rotation(upper, skeleton.get_bone_rest(upper).basis.get_rotation_quaternion() * Quaternion(Vector3(0, 0, 1), -sign * ARM_DROP))
+		if lower >= 0:
+			skeleton.set_bone_pose_rotation(lower, skeleton.get_bone_rest(lower).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), ELBOW_BEND))
+
+
+func _material(color: Color) -> StandardMaterial3D:
+	var m: StandardMaterial3D = StandardMaterial3D.new()
+	m.albedo_color = color
+	m.roughness = 0.8
+	return m
+
+
+## `hands_lost`: 0, 1 hoặc 2. Tay mất = băng trắng và ngắn lại.
+func apply_state(p_name: String, hands_lost: int, alive: bool, active: bool) -> void:
+	_label.text = p_name if alive else "%s (%s)" % [p_name, EventText.t("HUD_GHOST")]
+	_label.modulate = Color(1, 0.95, 0.5) if active else Color(1, 1, 1, 0.85 if alive else 0.45)
+	for i: int in _hands.size():
+		var lost: bool = hands_lost > i
+		_hands[i].scale = Vector3(1, 1, 0.45) if lost else Vector3.ONE
+		_hand_materials[i].albedo_color = BANDAGE if lost else SKIN
+		_hand_materials[i].emission_enabled = lost
+		_hand_materials[i].emission = BLOOD
+		_hand_materials[i].emission_energy_multiplier = 0.35
+	var alpha: float = 1.0 if alive else 0.28
+	for m: StandardMaterial3D in [_body_material, _head_material]:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if not alive else BaseMaterial3D.TRANSPARENCY_DISABLED
+		m.albedo_color.a = alpha
+	_body_material.emission_enabled = active
+	_body_material.emission = _base_color
+	_body_material.emission_energy_multiplier = 0.5
+
+
+## Mất tay: tay giật mạnh, máu bắn tung tóe, người rung một nhịp.
+func play_hand_loss(hand_index: int) -> void:
+	var i: int = clampi(hand_index, 0, maxi(_hands.size() - 1, 0))
+	if _hands.is_empty():
+		return
+	var hand: MeshInstance3D = _hands[i]
+	var burst: CPUParticles3D = CPUParticles3D.new()
+	var drop: SphereMesh = SphereMesh.new()
+	drop.radius = 0.03
+	drop.height = 0.06
+	var blood_material: StandardMaterial3D = _material(BLOOD)
+	blood_material.emission_enabled = true
+	blood_material.emission = BLOOD
+	drop.material = blood_material
+	burst.mesh = drop
+	burst.amount = 48
+	burst.lifetime = 0.9
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.direction = Vector3(0, 1, 0.3)
+	burst.spread = 70.0
+	burst.initial_velocity_min = 1.4
+	burst.initial_velocity_max = 3.2
+	burst.gravity = Vector3(0, -9.0, 0)
+	burst.position = hand.position
+	add_child(burst)
+	burst.emitting = true
+	burst.finished.connect(burst.queue_free)
+	if not is_inside_tree():
+		return
+	var base: Vector3 = hand.position
+	var tween: Tween = create_tween()
+	tween.tween_property(hand, "position", base + Vector3(0, 0.45, 0.2), 0.08)
+	tween.tween_property(hand, "position", base, 0.35)
+	var body_tween: Tween = create_tween()
+	body_tween.tween_property(self, "rotation:z", 0.12, 0.05)
+	body_tween.tween_property(self, "rotation:z", -0.08, 0.07)
+	body_tween.tween_property(self, "rotation:z", 0.0, 0.12)
+
+
+## Cử chỉ tay: hiện chữ nổi trên đầu và nhấc tay lên một lúc.
+func show_gesture(text: String) -> void:
+	if _gesture_label == null:
+		_gesture_label = Label3D.new()
+		_gesture_label.font_size = 40
+		_gesture_label.pixel_size = 0.006
+		_gesture_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_gesture_label.no_depth_test = true
+		_gesture_label.modulate = Color(1, 0.85, 0.5)
+		_gesture_label.position = Vector3(0, 2.9, 0.45)
+		add_child(_gesture_label)
+	_gesture_label.text = text
+	_gesture_label.visible = true
+	_gesture_serial += 1
+	var serial: int = _gesture_serial
+	var hand: Node3D = _hands[0] if not _hands.is_empty() else null
+	var rest: float = hand.position.y if hand != null else 0.0
+	if hand != null:
+		hand.position.y = rest + 0.35
+	await get_tree().create_timer(2.0).timeout
+	if serial == _gesture_serial:
+		_gesture_label.visible = false
+		if hand != null:
+			hand.position.y = rest

@@ -1,0 +1,17 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://djdbt3bj47tq3"
+
+[deps]
+
+files=["res://i18n/translations.en.translation", "res://i18n/translations.vi.translation"]
+
+source_file="res://i18n/translations.csv"
+dest_files=["res://i18n/translations.en.translation", "res://i18n/translations.vi.translation"]
+
+[params]
+
+compress=true
+delimiter=0

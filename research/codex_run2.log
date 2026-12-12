@@ -1,0 +1,338 @@
+Reading additional input from stdin...
+OpenAI Codex v0.169.0
+--------
+workdir: D:\DuAnLinhTinh\HandOver
+model: gpt-6.2-sol
+provider: openai
+approval: never
+sandbox: read-only
+reasoning effort: high
+reasoning summaries: none
+session id: 01a25b91-1ff4-73a0-8736-0eb866b5d472
+--------
+user
+Research task. Use live web search; do not answer from memory.
+
+Game: "HANDS OVER" by developer ArtDock, a 2-5 player co-op/party horror game on Steam (Early Access, PC, mouse+keyboard). Players sit at a virtual table, play "harmless" games turned cruel (Alligator Dentist / SIMON style), use "Influence Cards", can lose hands/lives, eliminated players still influence the match. There is also a "Glove Mode". Steam app ids seen: 4787260 and 4661070.
+
+Find every verifiable gameplay detail from: the Steam store page(s) (try both ids, plus the store API https://store.steampowered.com/api/appdetails?appids=ID&l=english), Steam community guides/discussions/patch notes, the developer's Discord/X/YouTube/itch, press articles, wikis, and YouTube/Reddit gameplay descriptions.
+
+I need, with a source URL for each fact:
+1. Round/match structure: number of rounds, turn timer, lives, hands, win condition, tie handling.
+2. Device types (button/teeth device, SIMON-like, others), number of buttons and mines, how mines scale per round.
+3. Cards: how many dealt per round, hand limit, copies per card, rarity, and the full card list with exact effects (known so far: Mimic, Steal, Reset, Shuffle, Event, Scan, Hint, Double Turn, Cleanse, Pass, Silence, Rescue, Sabotage, Mix-Up, Reverse, Trap, Removal, Return, Bound, Replacement, plus Glove Mode: Pressure, Relief, Heal, Weaken, Strengthen, Transfer). Exact Trap base chance, Glove Mode click counts.
+4. Glove Mode core rules.
+5. What eliminated players/ghosts can do.
+6. Maps/rooms/characters, Event types, modes, patch-note changes.
+7. Networking: lobby code, host/client, cheating protections if mentioned.
+
+Output a Markdown report in English: a section per topic, each fact tagged [CONFIRMED + URL] or [UNVERIFIED]. End with a list of things you searched for but could not find. Do not invent facts.
+codex
+I’ll check both Steam app IDs and their API responses first, then look through developer posts, patch notes, and gameplay footage for rules the store pages leave out.
+web search: 
+web search: "HANDS OVER" "ArtDock" Steam gameplay gloves influence cards 4787260 4661070 ...
+web search: 
+web search: 
+web search: 
+web search: "HANDS OVER" "ArtDock" "Glove Mode" rules tension starting lives round ...
+web search: HANDS OVER ArtDock 4661070 patch changelog Steam update site:store.steampowered.com/news OR site:steamdb.info OR site:steamcommunity.com ...
+web search: https://steamcommunity.com/app/4661070/guides/
+web search: 
+web search: 
+web search: 
+web search: "hands over" "artdock" "glove" rope update "december" Steam 4661070 ...
+web search: "4661070" "appdetails" "HANDS OVER" "success" ...
+web search: https://steamcommunity.com/app/4661070/allnews/
+web search: 
+web search: 
+web search: 
+web search: "Hands Over" "ArtDock" IGN Gematsu announced gameplay ghost hands childhood ...
+web search: site:steamcommunity.com/app/4661070 "ghost" "hands over" spirit haunt power dead ...
+web search: 
+web search: 
+web search: 
+web search: "HANDS OVER" "ArtDock" reddit gameplay glove jaw doll rope press ...
+web search: 
+codex
+The November 25 patch confirms the Jaw, Box, and Doll machines by name and adds Buzz Wire. I also found the original community card guide and a separate demo catalogue, which helps distinguish demo wording from later balance changes.
+web search: 
+web search: 
+web search: 
+web search: https://steamcommunity.com/app/4661070/discussions/0/?fp=2
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command '$ids = @('"'4661070','4787260'); foreach ("'$id in $ids) { try { $res = Invoke-WebRequest -UseBasicParsing -Uri ('"'https://store.steampowered.com/api/appdetails?appids=' + "'$id + '"'&l=english') -TimeoutSec 8; "'$entry = ($res.Content | ConvertFrom-Json).PSObject.Properties[$id].Value; [pscustomobject]@{id=$id;status=$res.StatusCode;success=$entry.success;name=$entry.data.name;type=$entry.data.type} | ConvertTo-Json -Compress } catch { [pscustomobject]@{id=$id;error=$_.Exception.Message} | ConvertTo-Json -Compress } }' in D:\DuAnLinhTinh\HandOver
+web search: 'ghosts'
+web search: "HANDS OVER" gameplay party horror Ghosts Box Machine Doll Machine youtube ArtDock launch November 2026 playthrough ...
+ succeeded in 4823ms:
+{"id":"4661070","error":"Unable to connect to the remote server"}
+{"id":"4787260","error":"Unable to connect to the remote server"}
+
+web search: 
+web search: 
+web search: 
+web search: "HANDS OVER" "ArtDock" "Barn" "glove" "Doll" modes review maps ...
+web search: 
+web search: "hands over" "artdock" "rope" "buzz wire" level gameplay game new ...
+web search: 
+web search: 
+web search: 
+web search: https://store.steampowered.com/api/appdetails?appids=4661070&l=english&cc=us
+web search: Hands Over ArtDock site:bloody-disgusting.com familiar party hand trailer ...
+web search: https://lvlwiki.com/hands-over/gameplay/
+web search: 
+web search: 
+web search: 
+web search: "HANDS OVER" "ArtDock" "round" review gameplay box jaw "cards" video steam demo turn countdown ...
+web search: 
+web search: 
+web search: 
+web search: "https://store.steampowered.com/api/appdetails?appids=4787260" ...
+web search: https://www.pcgamingwiki.com/wiki/Hands_Over
+web search: 'the spider event card'
+web search: 
+web search: 
+web search: "Hands Over" "ArtDock" "simon" game ...
+web search: 
+web search: 
+web search: 
+web search: https://store.steampowered.com/api/appdetails?appids=4787260&cc=us&l=english
+web search: "HANDS OVER" "ArtDock" "HANDS OVER" "new trailer" 2026 YouTube ArtDock release ...
+web search: 
+web search: 
+codex
+I retrieved the full game’s Steam API record through a regional endpoint. The playtest endpoint still hasn’t returned a readable record. I’ll make one more pass through gameplay descriptions and community reports for the timer, lobby settings, and ghost actions.
+web search: 
+web search: 
+web search: Hands Over gameplay FoxPlay Other YouTube ArtDock game doll red green glove 2026 walkthrough ...
+web search: 
+web search: 
+web search: 'Bloody Disgusting'
+web search: 
+web search: site:handsovergu.wiki "round" "cards" HANDS OVER button demo ...
+web search: 
+web search: 
+web search: "losing a hand doesn't mean you're out of the game" "HANDS OVER" ArtDock October 15 Steam ...
+web search: 'Velirplay'
+web search: 
+web search: 'Vivox SDK'
+codex
+# HANDS OVER gameplay research report
+
+*Live web research, December 9, 2026.*
+
+**[CONFIRMED + source]** marks a fact supported by the linked source for the build or announcement named. **[UNVERIFIED]** marks a gap, a conflicting description, or a player report I could not corroborate. I checked public materials and did not run the game.
+
+- [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) [CONFIRMED + Steam Store API](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) **4661070** is ArtDock’s Windows Early Access game, released November 13, 2026. The US-English API response succeeded and lists online PvP and online co-op, consistent with the store page.
+- [CONFIRMED + Steam redirect](https://store.steampowered.com/app/4787260/) [CONFIRMED + SteamDB playtest record](https://steamdb.info/app/4787260/) **4787260** is the closed Steam Playtest. Its store URL redirects to the main game, and SteamDB identifies it as a disabled beta with `4661070` as its parent. **5224010** was the separately listed [Steam demo](https://store.steampowered.com/app/5224010/HANDS_OVER_Demo/?igr=HeyarTVpartner&l=english).
+- [UNVERIFIED] I tried the requested English API URLs for [4661070](https://store.steampowered.com/api/appdetails?appids=4661070&l=english) and [4787260](https://store.steampowered.com/api/appdetails?appids=4787260&l=english). The regional variant above worked for the main game. I could not read a standalone API response for the playtest.
+
+## 1. Round and match structure
+
+- [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) **The last player at the table wins.** The store confirms up to five players and describes hand loss and round elimination as possible punishments.
+- [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) [CONFIRMED + Early Access community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) **Two to five players** is the documented range. In the demo’s button game, the machine randomly selects the first player. A safe press passes play on. A bad press costs one life or hand. The demo instructions place card play on your own turn, before you press a button.
+- [CONFIRMED + ArtDock’s October 12 announcement](https://store.steampowered.com/news/app/4661070/view/686393161428238549) [CONFIRMED + GameBrief’s account of the announcement](https://www.gamebrief.net/blog/hands-over-demo-next-fest-2026) **Play can continue after losing one hand.**
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **Doll Machine starts players with three lives by default** following the November 25 update. The update also added health modifiers.
+- [UNVERIFIED] A fixed round count or cap, exact turn timer and timeout result by mode, starting lives in Jaw, Box and Buzz Wire, the full relationship between visible hands and remaining lives, and tie or simultaneous-elimination handling. [The community strategy guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) mentions running out of time without giving a duration. [FoxPlay’s demo description](https://www.youtube.com/watch?v=EOxRbqTrbc4) labels two rounds in that recording.
+
+## 2. Devices and mine scaling
+
+| Device | What the sources establish |
+|---|---|
+| **Jaw Machine** | Players take turns pressing teeth or buttons. ArtDock describes one bad tooth in the basic setup. The wrong press closes the jaw on the player’s hand. [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) [CONFIRMED + launch gameplay description](https://zolotube.com/watch?v=1LiVMN16VgY) |
+| **Box Machine / Glove Mode** | A crank-operated pressure device. A release-period account describes a wind-up boxing glove, the card guide calls it Glove Mode, and ArtDock’s Box Machine patch discusses the crank, pressure and Healing Card. [CONFIRMED + release-period coverage](https://vimblegames.com/games/hands-over/) [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Doll Machine** | A reaction-timing mode with an early-round grace window that ArtDock calls coyote time. Players in the update thread describe red and green signals. [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) [CONFIRMED + Steam discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/) |
+| **Buzz Wire** | Guide a ring along a wire while avoiding contact. The November 25 update added the mode with multiple puzzles and difficulty modifiers. [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Sequence-memory challenge** | In May, ArtDock described a challenge that gives players a few seconds to memorize a sequence and then checks their mistakes. [CONFIRMED + ArtDock’s description to IGN](https://tech.yahoo.com/gaming/articles/hands-over-horror-party-game-130000096.html) **[UNVERIFIED]** Its shipped name, whether it reached Early Access, and whether it is related to Doll Machine. |
+| **Face-level device** | In the same preview, ArtDock separately described placing your face in front of a device that can snap. [CONFIRMED + ArtDock’s description to IGN](https://tech.yahoo.com/gaming/articles/hands-over-horror-party-game-130000096.html) **[UNVERIFIED]** Its shipped name, rules, and whether it became a separate selectable mode. |
+
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) **Jaw can have multiple mined buttons.** Sabotage adds one after the user’s turn, and those extra mines expire at the round boundary. Removal can take one mine away while at least two remain.
+- [UNVERIFIED] Total teeth or buttons, initial mine count for each difficulty, and automatic mine scaling by round or player count. The store’s one-bad-tooth example and the card rules establish two specific cases. [Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) · [Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674)
+
+## 3. Influence Cards
+
+- [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) The demo deals a set to each player at the start of a round. **KEEP** holds the remaining cards and tops up the hand. **REPLACE** discards the remaining cards and deals a fresh set.
+- [CONFIRMED + demo card catalogue](https://indietome.com/games/hands-over/cards/) [CONFIRMED + November 15–16 Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The demo catalogue lists **20 cards**. The November Steam guide lists **26**, including six Glove cards, and says its information came from the game files. The table gives all 26 documented entries in English. Names in parentheses are the demo catalogue’s labels.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) In Box Machine, the patch made **Heal less likely to drop than Event** and removed Heal from the draws of players at full health.
+- [UNVERIFIED] Exact cards dealt per round, hand cap, copies per card, rarity tiers, absolute draw rates, and a complete card pool for each current mode.
+
+| Card | Documented effect |
+|---|---|
+| **Mimic** | Copies the last card played by another player. It is spent without an effect if there is no prior card, and it cannot copy Mimic. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#mimic) |
+| **Steal** | Takes one random card from a random opponent. It has no effect if opponents hold no cards. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#steal) |
+| **Reset** | Resets the order and randomly picks the next active player. The user is eligible. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#reset) |
+| **Shuffle** (*Redraw*) | Replaces every opponent’s cards with random cards. The November guide says each opponent receives the same number they gave up. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#redraw) [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Event** | Rolls a random event. It can be harmless or fatal and can affect the person who played it. The documented outcomes are in section 6. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#event) |
+| **Scan** | Shows the state of one random button to the user alone until their turn ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#scan) |
+| **Hint** | Shows one mined button to the user alone until their turn ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#hint) |
+| **Double Turn** (*Double*) | The next player must press twice on that turn. Repeated applications do not stack. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#double) |
+| **Cleanse** | Clears negative effects and leaves mined buttons in place. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#cleanse) |
+| **Pass** | Ends the user’s turn immediately. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#pass) |
+| **Silence** | Blocks the next player’s card use for their turn. They can still play Cleanse. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#silence) |
+| **Rescue** (*Save*) | Protects the next press for one turn. If that press hits a mine, the machine jams and the round ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#save) |
+| **Sabotage** | Adds one mined button after the user’s turn. Extra mines expire at the end of the round. [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Mix-Up** (*Shuffle* in the demo) | Both guides describe moving buttons while preserving their states. **[UNVERIFIED]** Both also say unpressed buttons stay in place, leaving the exact set of movable buttons unclear. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#shuffle) [Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Reverse** | Reverses the machine’s direction of travel after the user’s turn. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#reverse) |
+| **Trap** | Makes a safe press capable of costing the next player a hand. It lasts one turn and does not stack. The **demo catalogue gives 20%**. The **November guide shows a `{0}%` placeholder and says 20% is added to a base chance**. **[UNVERIFIED]** The Early Access base chance and final probability. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#trap) [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Removal** (*Purify*) | Takes away one mine if at least two remain. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#purify) |
+| **Return** | Puts your next played card back in hand. Return itself and Event are excluded. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#return) |
+| **Bound** (*Leashed*) | Prevents the next player from skipping their turn and disables their skip cards while active. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#leashed) |
+| **Replacement** (*Swap*) | Exchanges the user’s remaining cards for random cards. Replacement itself is spent. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#swap) |
+| **Pressure** | The November guide gives **+3 required clicks** for one turn, with no stacking. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Relief** | **−3 required clicks**. If zero clicks remain, play passes automatically. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Heal** | Restores one life immediately. The November 25 patch blocks new Heal draws at full health. [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Weaken** | Lowers tension and trigger risk immediately. The reduction persists across the handoff. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Strengthen** | Raises tension and trigger risk after the handoff and lasts through the end of the round. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Transfer** | Adds the clicks the user made on their current turn to the next player’s required clicks. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+
+## 4. Glove Mode core rules
+
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The active player works through a required number of crank clicks to finish the turn. The November guide gives **six as the usual count** and documents **+3 for Pressure** and **−3 for Relief**. A turn that starts at six would therefore require nine or three clicks with the respective modifier.
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The mechanism can trigger as tension rises. Weaken and Strengthen alter that risk, and Transfer can increase the next player’s workload.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **Right mouse button** makes the handle turn faster. Relative to the previous balance, the patch made pressure build faster on Easy and slower on Hard.
+- [UNVERIFIED] Whether six is the default on every setting in the patched build, exact pressure and trigger odds per click, when pressure resets, starting health, and the full rule for life loss or round termination when the glove fires.
+
+## 5. Eliminated players and ghosts
+
+- [CONFIRMED + ArtDock developer reply](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/#c568177480254400185) [CONFIRMED + ArtDock roadmap](https://steamcommunity.com/app/4661070/allnews/) Eliminated players are referred to as **ghosts**. On November 18, an ArtDock developer said the team was preparing activities so dead players would have something to do while waiting. The November 25 patch still listed ghost improvements as future work.
+- [CONFIRMED + Steam community player account](https://steamcommunity.com/app/4661070) Players report being able to stay and watch after elimination.
+- [UNVERIFIED] A fan wiki describes seated, translucent ghosts and ghost emotes. I could not corroborate the emote controls or any shipped ability to play cards, vote, bet, change odds, or affect the result. Betting appears as a player suggestion in the developer thread. [Fan wiki](https://hands-over.wiki/tabletop-trials/) · [Steam discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/)
+
+## 6. Maps, characters, Events and patch changes
+
+- [CONFIRMED + ArtDock screenshots and trailer](https://games.artdock.studio/games/hands-over) [CONFIRMED + Steam screenshot reference](https://handsover.wiki/screenshots/) Official media shows a **barn-like room** with a table, straw and rough wood, plus an apron-wearing host figure.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) The update added an area inspired by the film **Signs** and new skins for **Lucas, Garb and Lisa**. [UNVERIFIED] The complete room and character rosters, official names for all locations, and any character-specific abilities.
+- [CONFIRMED + November Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The guide documents three **Event** outcomes: a gunman kills a randomly selected player, spiders crawl over the players without doing damage, and an infant attacks a randomly selected player who can survive by rapidly pressing **F**. The guide describes its event coverage as a work in progress. A demo player independently reported the spider scare without a gameplay penalty. [Steam demo discussion](https://steamcommunity.com/app/4661070)
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **November 25, build 26922896** added Buzz Wire, the location and skins, and the Box changes above. Doll Machine received revised balancing, adjustable health with three lives by default, more reaction grace time in the early rounds, and difficulty modifiers spanning relaxed to extreme.
+- [CONFIRMED + ArtDock’s Steam patch feed](https://steamcommunity.com/app/4661070/allnews/) **November 26** brought back the cat with three animations and added Kazakh. **November 27** fixed a settings-menu freeze. [SteamDB’s public branch record](https://steamdb.info/app/4661070/depots/) identifies the November 27 public build as **26973235**.
+- [CONFIRMED + ArtDock’s roadmap](https://steamcommunity.com/app/4661070/allnews/) ArtDock announced plans for more modes, locations, characters, antagonists, skins, emotes, cards, modifiers, Events and ghost activities. The November 25 update specifically names future cards for Jaw and Box Machine.
+- [UNVERIFIED] A Steam thread title mentions **rope strength**, but I found no public rules or release note identifying a separate rope mode. A complete current Event pool and Event weights are also unverified. [Steam discussions](https://steamcommunity.com/app/4661070/discussions/0/)
+
+## 7. Networking and controls
+
+- [CONFIRMED + Steam Store API](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) Steam lists **online PvP and online co-op**. In the demo, guests can join or be invited, mark **READY**, and wait for the host to start after everyone is ready.
+- [CONFIRMED + ArtDock support reply](https://steamcommunity.com/profiles/76561198085051901/recommended/5224010/) ArtDock distinguishes **Host** and **Client** in its troubleshooting. [UNVERIFIED] A November player report says clients were removed when the host left. I found no authoritative specification for host migration, reconnects, XP on disconnect, or who owns match state. [Steam update discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/)
+- [UNVERIFIED] A fan wiki reports a **six-character alphanumeric room code** at the top right and a public matchmaking queue. Steam posts support player-hosted rooms and friend invitations. The precise code format and whether the public path is a room browser, a queue, or both remain unclear. [Lobby wiki](https://hands-over.wiki/coop-lobby/) · [Steam Community](https://steamcommunity.com/app/4661070)
+- [CONFIRMED + Steam player discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/) [CONFIRMED + SteamDB technology record](https://steamdb.info/app/4661070/patchnotes/) Players describe in-game microphones and a microphone icon over characters. SteamDB detects the **Vivox SDK**. [UNVERIFIED] The exact proximity rules and voice permissions for ghosts.
+- [CONFIRMED + Early Access community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) The Early Access guide documents mouse and keyboard, and the patch explicitly documents right-click in Box Machine. [UNVERIFIED] Full controller support in the current retail build.
+- [UNVERIFIED] No anti-cheat product or server-side protection was disclosed in the public [Steam listing](https://store.steampowered.com/app/4661070/HANDS_OVER/) or the [Store API record](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) I read. Match validation, hidden-state handling and cheating protections remain undocumented in those sources.
+
+## Searched for but could not verify
+
+- [UNVERIFIED] Fixed round count, turn timers and timeout penalties by mode, tie handling, and default lives outside Doll Machine.
+- [UNVERIFIED] Jaw button counts and mine scaling, the shipped status of the sequence-memory challenge, and exact Doll and Buzz Wire scoring and failure rules.
+- [UNVERIFIED] Cards per deal, maximum hand size, deck copies, full draw weights, current Trap base chance, and the precise Mix-Up algorithm.
+- [UNVERIFIED] Box pressure increments, trigger thresholds, reset rules and click targets across all difficulty settings.
+- [UNVERIFIED] Shipped ghost abilities that affect a match, the full map, character and Event rosters, and Event probabilities.
+- [UNVERIFIED] Lobby-code and matchmaking behavior, host migration, reconnects, anti-cheat and network authority.
+- [UNVERIFIED] A readable standalone playtest API record or public gameplay rules from ArtDock’s X, itch.io or [Reddit](https://www.reddit.com/r/artdock/). The public [Discord invite](https://discord.gg/artdock) did not expose channel history. The [official trailer description](https://www.youtube.com/watch?v=m_sW2VDOl68) and [demo walkthrough description](https://www.youtube.com/watch?v=EOxRbqTrbc4) did not resolve the numeric rules above.
+tokens used
+158,883
+# HANDS OVER gameplay research report
+
+*Live web research, December 9, 2026.*
+
+**[CONFIRMED + source]** marks a fact supported by the linked source for the build or announcement named. **[UNVERIFIED]** marks a gap, a conflicting description, or a player report I could not corroborate. I checked public materials and did not run the game.
+
+- [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) [CONFIRMED + Steam Store API](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) **4661070** is ArtDock’s Windows Early Access game, released November 13, 2026. The US-English API response succeeded and lists online PvP and online co-op, consistent with the store page.
+- [CONFIRMED + Steam redirect](https://store.steampowered.com/app/4787260/) [CONFIRMED + SteamDB playtest record](https://steamdb.info/app/4787260/) **4787260** is the closed Steam Playtest. Its store URL redirects to the main game, and SteamDB identifies it as a disabled beta with `4661070` as its parent. **5224010** was the separately listed [Steam demo](https://store.steampowered.com/app/5224010/HANDS_OVER_Demo/?igr=HeyarTVpartner&l=english).
+- [UNVERIFIED] I tried the requested English API URLs for [4661070](https://store.steampowered.com/api/appdetails?appids=4661070&l=english) and [4787260](https://store.steampowered.com/api/appdetails?appids=4787260&l=english). The regional variant above worked for the main game. I could not read a standalone API response for the playtest.
+
+## 1. Round and match structure
+
+- [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) **The last player at the table wins.** The store confirms up to five players and describes hand loss and round elimination as possible punishments.
+- [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) [CONFIRMED + Early Access community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) **Two to five players** is the documented range. In the demo’s button game, the machine randomly selects the first player. A safe press passes play on. A bad press costs one life or hand. The demo instructions place card play on your own turn, before you press a button.
+- [CONFIRMED + ArtDock’s October 12 announcement](https://store.steampowered.com/news/app/4661070/view/686393161428238549) [CONFIRMED + GameBrief’s account of the announcement](https://www.gamebrief.net/blog/hands-over-demo-next-fest-2026) **Play can continue after losing one hand.**
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **Doll Machine starts players with three lives by default** following the November 25 update. The update also added health modifiers.
+- [UNVERIFIED] A fixed round count or cap, exact turn timer and timeout result by mode, starting lives in Jaw, Box and Buzz Wire, the full relationship between visible hands and remaining lives, and tie or simultaneous-elimination handling. [The community strategy guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) mentions running out of time without giving a duration. [FoxPlay’s demo description](https://www.youtube.com/watch?v=EOxRbqTrbc4) labels two rounds in that recording.
+
+## 2. Devices and mine scaling
+
+| Device | What the sources establish |
+|---|---|
+| **Jaw Machine** | Players take turns pressing teeth or buttons. ArtDock describes one bad tooth in the basic setup. The wrong press closes the jaw on the player’s hand. [CONFIRMED + Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) [CONFIRMED + launch gameplay description](https://zolotube.com/watch?v=1LiVMN16VgY) |
+| **Box Machine / Glove Mode** | A crank-operated pressure device. A release-period account describes a wind-up boxing glove, the card guide calls it Glove Mode, and ArtDock’s Box Machine patch discusses the crank, pressure and Healing Card. [CONFIRMED + release-period coverage](https://vimblegames.com/games/hands-over/) [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Doll Machine** | A reaction-timing mode with an early-round grace window that ArtDock calls coyote time. Players in the update thread describe red and green signals. [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) [CONFIRMED + Steam discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/) |
+| **Buzz Wire** | Guide a ring along a wire while avoiding contact. The November 25 update added the mode with multiple puzzles and difficulty modifiers. [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Sequence-memory challenge** | In May, ArtDock described a challenge that gives players a few seconds to memorize a sequence and then checks their mistakes. [CONFIRMED + ArtDock’s description to IGN](https://tech.yahoo.com/gaming/articles/hands-over-horror-party-game-130000096.html) **[UNVERIFIED]** Its shipped name, whether it reached Early Access, and whether it is related to Doll Machine. |
+| **Face-level device** | In the same preview, ArtDock separately described placing your face in front of a device that can snap. [CONFIRMED + ArtDock’s description to IGN](https://tech.yahoo.com/gaming/articles/hands-over-horror-party-game-130000096.html) **[UNVERIFIED]** Its shipped name, rules, and whether it became a separate selectable mode. |
+
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) **Jaw can have multiple mined buttons.** Sabotage adds one after the user’s turn, and those extra mines expire at the round boundary. Removal can take one mine away while at least two remain.
+- [UNVERIFIED] Total teeth or buttons, initial mine count for each difficulty, and automatic mine scaling by round or player count. The store’s one-bad-tooth example and the card rules establish two specific cases. [Steam store](https://store.steampowered.com/app/4661070/HANDS_OVER/) · [Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674)
+
+## 3. Influence Cards
+
+- [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) The demo deals a set to each player at the start of a round. **KEEP** holds the remaining cards and tops up the hand. **REPLACE** discards the remaining cards and deals a fresh set.
+- [CONFIRMED + demo card catalogue](https://indietome.com/games/hands-over/cards/) [CONFIRMED + November 15–16 Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The demo catalogue lists **20 cards**. The November Steam guide lists **26**, including six Glove cards, and says its information came from the game files. The table gives all 26 documented entries in English. Names in parentheses are the demo catalogue’s labels.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) In Box Machine, the patch made **Heal less likely to drop than Event** and removed Heal from the draws of players at full health.
+- [UNVERIFIED] Exact cards dealt per round, hand cap, copies per card, rarity tiers, absolute draw rates, and a complete card pool for each current mode.
+
+| Card | Documented effect |
+|---|---|
+| **Mimic** | Copies the last card played by another player. It is spent without an effect if there is no prior card, and it cannot copy Mimic. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#mimic) |
+| **Steal** | Takes one random card from a random opponent. It has no effect if opponents hold no cards. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#steal) |
+| **Reset** | Resets the order and randomly picks the next active player. The user is eligible. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#reset) |
+| **Shuffle** (*Redraw*) | Replaces every opponent’s cards with random cards. The November guide says each opponent receives the same number they gave up. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#redraw) [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Event** | Rolls a random event. It can be harmless or fatal and can affect the person who played it. The documented outcomes are in section 6. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#event) |
+| **Scan** | Shows the state of one random button to the user alone until their turn ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#scan) |
+| **Hint** | Shows one mined button to the user alone until their turn ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#hint) |
+| **Double Turn** (*Double*) | The next player must press twice on that turn. Repeated applications do not stack. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#double) |
+| **Cleanse** | Clears negative effects and leaves mined buttons in place. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#cleanse) |
+| **Pass** | Ends the user’s turn immediately. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#pass) |
+| **Silence** | Blocks the next player’s card use for their turn. They can still play Cleanse. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#silence) |
+| **Rescue** (*Save*) | Protects the next press for one turn. If that press hits a mine, the machine jams and the round ends. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#save) |
+| **Sabotage** | Adds one mined button after the user’s turn. Extra mines expire at the end of the round. [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Mix-Up** (*Shuffle* in the demo) | Both guides describe moving buttons while preserving their states. **[UNVERIFIED]** Both also say unpressed buttons stay in place, leaving the exact set of movable buttons unclear. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#shuffle) [Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Reverse** | Reverses the machine’s direction of travel after the user’s turn. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#reverse) |
+| **Trap** | Makes a safe press capable of costing the next player a hand. It lasts one turn and does not stack. The **demo catalogue gives 20%**. The **November guide shows a `{0}%` placeholder and says 20% is added to a base chance**. **[UNVERIFIED]** The Early Access base chance and final probability. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#trap) [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Removal** (*Purify*) | Takes away one mine if at least two remain. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#purify) |
+| **Return** | Puts your next played card back in hand. Return itself and Event are excluded. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#return) |
+| **Bound** (*Leashed*) | Prevents the next player from skipping their turn and disables their skip cards while active. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#leashed) |
+| **Replacement** (*Swap*) | Exchanges the user’s remaining cards for random cards. Replacement itself is spent. [CONFIRMED + demo catalogue](https://indietome.com/games/hands-over/cards/#swap) |
+| **Pressure** | The November guide gives **+3 required clicks** for one turn, with no stacking. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Relief** | **−3 required clicks**. If zero clicks remain, play passes automatically. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Heal** | Restores one life immediately. The November 25 patch blocks new Heal draws at full health. [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) |
+| **Weaken** | Lowers tension and trigger risk immediately. The reduction persists across the handoff. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Strengthen** | Raises tension and trigger risk after the handoff and lasts through the end of the round. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+| **Transfer** | Adds the clicks the user made on their current turn to the next player’s required clicks. [CONFIRMED + November guide wording](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) |
+
+## 4. Glove Mode core rules
+
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The active player works through a required number of crank clicks to finish the turn. The November guide gives **six as the usual count** and documents **+3 for Pressure** and **−3 for Relief**. A turn that starts at six would therefore require nine or three clicks with the respective modifier.
+- [CONFIRMED + Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The mechanism can trigger as tension rises. Weaken and Strengthen alter that risk, and Transfer can increase the next player’s workload.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **Right mouse button** makes the handle turn faster. Relative to the previous balance, the patch made pressure build faster on Easy and slower on Hard.
+- [UNVERIFIED] Whether six is the default on every setting in the patched build, exact pressure and trigger odds per click, when pressure resets, starting health, and the full rule for life loss or round termination when the glove fires.
+
+## 5. Eliminated players and ghosts
+
+- [CONFIRMED + ArtDock developer reply](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/#c568177480254400185) [CONFIRMED + ArtDock roadmap](https://steamcommunity.com/app/4661070/allnews/) Eliminated players are referred to as **ghosts**. On November 18, an ArtDock developer said the team was preparing activities so dead players would have something to do while waiting. The November 25 patch still listed ghost improvements as future work.
+- [CONFIRMED + Steam community player account](https://steamcommunity.com/app/4661070) Players report being able to stay and watch after elimination.
+- [UNVERIFIED] A fan wiki describes seated, translucent ghosts and ghost emotes. I could not corroborate the emote controls or any shipped ability to play cards, vote, bet, change odds, or affect the result. Betting appears as a player suggestion in the developer thread. [Fan wiki](https://hands-over.wiki/tabletop-trials/) · [Steam discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/)
+
+## 6. Maps, characters, Events and patch changes
+
+- [CONFIRMED + ArtDock screenshots and trailer](https://games.artdock.studio/games/hands-over) [CONFIRMED + Steam screenshot reference](https://handsover.wiki/screenshots/) Official media shows a **barn-like room** with a table, straw and rough wood, plus an apron-wearing host figure.
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) The update added an area inspired by the film **Signs** and new skins for **Lucas, Garb and Lisa**. [UNVERIFIED] The complete room and character rosters, official names for all locations, and any character-specific abilities.
+- [CONFIRMED + November Steam card guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840583674) The guide documents three **Event** outcomes: a gunman kills a randomly selected player, spiders crawl over the players without doing damage, and an infant attacks a randomly selected player who can survive by rapidly pressing **F**. The guide describes its event coverage as a work in progress. A demo player independently reported the spider scare without a gameplay penalty. [Steam demo discussion](https://steamcommunity.com/app/4661070)
+- [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) **November 25, build 26922896** added Buzz Wire, the location and skins, and the Box changes above. Doll Machine received revised balancing, adjustable health with three lives by default, more reaction grace time in the early rounds, and difficulty modifiers spanning relaxed to extreme.
+- [CONFIRMED + ArtDock’s Steam patch feed](https://steamcommunity.com/app/4661070/allnews/) **November 26** brought back the cat with three animations and added Kazakh. **November 27** fixed a settings-menu freeze. [SteamDB’s public branch record](https://steamdb.info/app/4661070/depots/) identifies the November 27 public build as **26973235**.
+- [CONFIRMED + ArtDock’s roadmap](https://steamcommunity.com/app/4661070/allnews/) ArtDock announced plans for more modes, locations, characters, antagonists, skins, emotes, cards, modifiers, Events and ghost activities. The November 25 update specifically names future cards for Jaw and Box Machine.
+- [UNVERIFIED] A Steam thread title mentions **rope strength**, but I found no public rules or release note identifying a separate rope mode. A complete current Event pool and Event weights are also unverified. [Steam discussions](https://steamcommunity.com/app/4661070/discussions/0/)
+
+## 7. Networking and controls
+
+- [CONFIRMED + Steam Store API](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) [CONFIRMED + demo instructions](https://indietome.com/games/hands-over/guide/) Steam lists **online PvP and online co-op**. In the demo, guests can join or be invited, mark **READY**, and wait for the host to start after everyone is ready.
+- [CONFIRMED + ArtDock support reply](https://steamcommunity.com/profiles/76561198085051901/recommended/5224010/) ArtDock distinguishes **Host** and **Client** in its troubleshooting. [UNVERIFIED] A November player report says clients were removed when the host left. I found no authoritative specification for host migration, reconnects, XP on disconnect, or who owns match state. [Steam update discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/)
+- [UNVERIFIED] A fan wiki reports a **six-character alphanumeric room code** at the top right and a public matchmaking queue. Steam posts support player-hosted rooms and friend invitations. The precise code format and whether the public path is a room browser, a queue, or both remain unclear. [Lobby wiki](https://hands-over.wiki/coop-lobby/) · [Steam Community](https://steamcommunity.com/app/4661070)
+- [CONFIRMED + Steam player discussion](https://steamcommunity.com/app/4661070/eventcomments/568177480254400185/) [CONFIRMED + SteamDB technology record](https://steamdb.info/app/4661070/patchnotes/) Players describe in-game microphones and a microphone icon over characters. SteamDB detects the **Vivox SDK**. [UNVERIFIED] The exact proximity rules and voice permissions for ghosts.
+- [CONFIRMED + Early Access community guide](https://steamcommunity.com/sharedfiles/filedetails/?id=3840864783) [CONFIRMED + November 25 patch](https://steamdb.info/patchnotes/26922896/) The Early Access guide documents mouse and keyboard, and the patch explicitly documents right-click in Box Machine. [UNVERIFIED] Full controller support in the current retail build.
+- [UNVERIFIED] No anti-cheat product or server-side protection was disclosed in the public [Steam listing](https://store.steampowered.com/app/4661070/HANDS_OVER/) or the [Store API record](https://store.steampowered.com/api/appdetails?appids=4661070&cc=us&l=english) I read. Match validation, hidden-state handling and cheating protections remain undocumented in those sources.
+
+## Searched for but could not verify
+
+- [UNVERIFIED] Fixed round count, turn timers and timeout penalties by mode, tie handling, and default lives outside Doll Machine.
+- [UNVERIFIED] Jaw button counts and mine scaling, the shipped status of the sequence-memory challenge, and exact Doll and Buzz Wire scoring and failure rules.
+- [UNVERIFIED] Cards per deal, maximum hand size, deck copies, full draw weights, current Trap base chance, and the precise Mix-Up algorithm.
+- [UNVERIFIED] Box pressure increments, trigger thresholds, reset rules and click targets across all difficulty settings.
+- [UNVERIFIED] Shipped ghost abilities that affect a match, the full map, character and Event rosters, and Event probabilities.
+- [UNVERIFIED] Lobby-code and matchmaking behavior, host migration, reconnects, anti-cheat and network authority.
+- [UNVERIFIED] A readable standalone playtest API record or public gameplay rules from ArtDock’s X, itch.io or [Reddit](https://www.reddit.com/r/artdock/). The public [Discord invite](https://discord.gg/artdock) did not expose channel history. The [official trailer description](https://www.youtube.com/watch?v=m_sW2VDOl68) and [demo walkthrough description](https://www.youtube.com/watch?v=EOxRbqTrbc4) did not resolve the numeric rules above.
