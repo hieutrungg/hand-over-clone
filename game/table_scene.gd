@@ -28,6 +28,8 @@ var result: ResultScreen
 var jaw_view: JawView
 var box_view: BoxView
 var wire_view: WireView
+var pause_menu: PauseMenu
+var _paused: bool = false
 var doll_view: DollView
 var _wire_dragging: bool = false
 var _wire_goal: Vector2 = Vector2(-1.0, -1.0)
@@ -122,6 +124,7 @@ func _build_world() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.35, 0.3, 0.3)
 	env.ambient_light_energy = 0.7
+	Atmosphere.configure(env)
 	var world_env: WorldEnvironment = WorldEnvironment.new()
 	world_env.environment = env
 	add_child(world_env)
@@ -133,7 +136,8 @@ func _build_world() -> void:
 	lamp.omni_range = 11.0
 	add_child(lamp)
 
-	_add_box(Vector3(14, 0.2, 14), Vector3(0, -0.1, 0), Color(0.2, 0.14, 0.1))
+	Atmosphere.build_room(self)
+	Atmosphere.build_dust(self)
 	var table_model: Node3D = Props.load_model(Props.TABLE)
 	if table_model != null:
 		table_model.scale = Vector3(3.5, 0.76, 3.5)
@@ -227,6 +231,14 @@ func _build_ui() -> void:
 	draft.choice_made.connect(_on_choice_made)
 	draft.picked.connect(_on_picked)
 	layer.add_child(draft)
+	pause_menu = PauseMenu.new()
+	pause_menu.resume_pressed.connect(_toggle_pause)
+	pause_menu.leave_pressed.connect(func() -> void:
+		_paused = false
+		pause_menu.close()
+		exit_requested.emit())
+	pause_menu.language_pressed.connect(_toggle_language)
+	layer.add_child(pause_menu)
 	result = ResultScreen.new()
 	result.play_again.connect(_on_play_again)
 	layer.add_child(result)
@@ -358,7 +370,7 @@ func _process(delta: float) -> void:
 		_update_timer()
 		if auto_remote:
 			_auto_play_remote()
-	else:
+	elif not _paused:
 		advance(delta)
 
 
@@ -553,6 +565,23 @@ func _on_picked(indices: Array) -> void:
 	_submit({"type": "pick_cards", "indices": indices})
 
 
+func _toggle_pause() -> void:
+	_paused = not _paused
+	if _paused:
+		var view: GameView = _view()
+		pause_menu.open(view.machine_id() if view != null and not view.machine_id().is_empty() else "jaw")
+	else:
+		pause_menu.close()
+
+
+func _toggle_language() -> void:
+	TranslationServer.set_locale("vi" if TranslationServer.get_locale().begins_with("en") else "en")
+	hud.retranslate()
+	pause_menu.retranslate()
+	_draft_key = ""
+	_refresh()
+
+
 func _on_play_again() -> void:
 	if is_remote():
 		if remote_client.is_host and not remote_client.is_closed:
@@ -591,6 +620,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		var key: InputEventKey = event
 		if not key.pressed or key.echo:
 			return
+		if key.keycode == KEY_ESCAPE:
+			_toggle_pause()
+			return
+		if _paused:
+			return
 		var view: GameView = _view()
 		if key.keycode == KEY_SPACE and _is_box():
 			box_view.click_crank(true)
@@ -603,10 +637,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif key.keycode == KEY_W and view != null and view.is_ghost():
 			_submit({"type": "ghost_whisper"})
 		elif key.keycode == KEY_L:
-			TranslationServer.set_locale("vi" if TranslationServer.get_locale().begins_with("en") else "en")
-			hud.retranslate()
-			_draft_key = ""
-			_refresh()
+			_toggle_language()
+			GameSettings.save()
 
 
 # ---------------------------------------------------------------- chụp màn hình (công cụ kiểm bằng mắt)
@@ -713,6 +745,10 @@ func _build_fx() -> void:
 	sfx = Sfx.new()
 	add_child(sfx)
 	sfx.start_ambience()
+	var vignette_layer: CanvasLayer = CanvasLayer.new()
+	vignette_layer.layer = 0
+	add_child(vignette_layer)
+	Atmosphere.build_vignette(vignette_layer)
 	var layer: CanvasLayer = CanvasLayer.new()
 	layer.layer = 5
 	add_child(layer)

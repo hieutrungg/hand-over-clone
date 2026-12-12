@@ -200,3 +200,15 @@ LEVEL_RELAXED,Relaxed,Thoải mái
 LEVEL_NORMAL,Normal,Bình thường
 LEVEL_HARD,Hard,Khó
 LEVEL_EXTREME,Extreme,Cực khó
+PAUSE_TITLE,Paused,Tạm dừng
+PAUSE_RESUME,Resume,Tiếp tục
+PAUSE_LANGUAGE,Language: English / Tiếng Việt,Ngôn ngữ: English / Tiếng Việt
+PAUSE_LEAVE,Leave match,Rời ván
+PAUSE_VOLUME,Volume: %d%%,Âm lượng: %d%%
+HELP_GENERAL,"Each player has 3 lives (hands). Play cards before your action, then act on the machine. Lose a life when the machine hits you; at 0 you become a ghost. Last one standing wins.","Mỗi người có 3 mạng (tay). Dùng thẻ trước khi hành động, rồi thao tác trên máy. Bị máy trúng thì mất 1 mạng; hết mạng thành ma. Người cuối cùng còn sống thắng."
+HELP_JAW,"Press buttons without hitting a mine. Mines snap the jaw shut.","Bấm nút mà không trúng mìn. Mìn làm hàm sập xuống."
+HELP_BOX,"Crank 6 times per turn. Pressure above the limit can make the glove punch.","Quay tay 6 lần mỗi lượt. Áp suất vượt ngưỡng có thể làm găng đấm bật ra."
+HELP_WIRE,"Hold the ring and guide it along the wire to the yellow marker. Touching the wire costs a life.","Giữ vòng và dẫn theo dây tới mốc vàng. Chạm dây là mất 1 mạng."
+HELP_DOLL,"Click the big button while the doll faces away. Moving on red costs a life.","Bấm nút lớn khi búp bê quay lưng. Cử động lúc đỏ là mất 1 mạng."
+HELP_ROTATE,"The machine changes every round.","Mỗi vòng đổi một máy."
+ERR_BAD_DIFFICULTY,Unknown difficulty,Độ khó không có

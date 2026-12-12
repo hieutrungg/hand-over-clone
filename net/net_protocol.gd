@@ -13,6 +13,7 @@ const COMMAND: String = "cmd"        # {cmd: Dictionary}
 const LEAVE: String = "leave"
 const REMATCH: String = "rematch"    # chỉ host, khi ván đã kết thúc
 const SET_MACHINE: String = "set_machine" # {machine}, chỉ host, chỉ ở phòng chờ
+const SET_DIFFICULTY: String = "set_difficulty" # {level}, chỉ host, chỉ ở phòng chờ
 
 # Host -> client
 const WELCOME: String = "welcome"    # {code, player_slot}

@@ -18,6 +18,9 @@ var _body_material: StandardMaterial3D
 var _head_material: StandardMaterial3D
 var _hand_materials: Array[StandardMaterial3D] = []
 var _base_color: Color = Color.WHITE
+var _model: Node3D = null
+var _breath: float = 0.0
+var _active: bool = false
 
 
 ## `show_body` = false cho ghế người chơi (góc nhìn thứ nhất: chỉ thấy tay).
@@ -90,9 +93,25 @@ func _attach_character(variant: int) -> void:
 	model.scale = Vector3(1.15, 1.15, 1.15)
 	model.rotation.y = PI
 	add_child(model)
+	_model = model
+	_breath = float(get_instance_id() % 628) / 100.0
 	var skeleton: Skeleton3D = _find_skeleton(model)
 	if skeleton != null:
 		_lower_arms(skeleton)
+
+
+## Thở nhẹ và đung đưa; người đang đến lượt nhấp nhô rõ hơn một chút.
+func _process(delta: float) -> void:
+	if _model == null:
+		return
+	_breath += delta
+	var amount: float = 0.022 if _active else 0.012
+	_model.position.y = -0.3 + amount * sin(_breath * 1.7)
+	_model.rotation.z = 0.015 * sin(_breath * 0.9)
+	if _label != null and _active:
+		_label.scale = Vector3.ONE * (1.0 + 0.04 * sin(_breath * 5.0))
+	elif _label != null:
+		_label.scale = Vector3.ONE
 
 
 func _find_skeleton(node: Node) -> Skeleton3D:
@@ -127,6 +146,7 @@ func _material(color: Color) -> StandardMaterial3D:
 
 ## `hands_lost`: 0, 1 hoặc 2. Tay mất = băng trắng và ngắn lại.
 func apply_state(p_name: String, hands_lost: int, alive: bool, active: bool) -> void:
+	_active = active
 	_label.text = p_name if alive else "%s (%s)" % [p_name, EventText.t("HUD_GHOST")]
 	_label.modulate = Color(1, 0.95, 0.5) if active else Color(1, 1, 1, 0.85 if alive else 0.45)
 	for i: int in _hands.size():

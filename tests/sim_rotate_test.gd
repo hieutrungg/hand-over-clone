@@ -11,6 +11,7 @@ func _ready() -> void:
 	_test_rotation_in_engine()
 	_test_lobby_selection()
 	_test_difficulty()
+	_test_lobby_difficulty()
 	finish()
 
 
@@ -99,3 +100,20 @@ func _test_difficulty() -> void:
 	var d: RuleEngine = RuleEngine.create(doll_settings, names2, 3, _registry)
 	d.start_match()
 	check(Ser.get_float(d.machine_config(), "grace_ms_start") > 400.0, "Doll thoải mái: nhân nhượng dài hơn")
+
+
+func _test_lobby_difficulty() -> void:
+	var hub: NetTestHub = NetTestHub.make(_balance.duplicate(true), _registry, 9)
+	var host: NetClient = hub.add_host_client("Host")
+	var guest: NetClient = hub.add_client(11, "Guest")
+	hub.pump()
+	check(host.lobby_difficulty == "normal", "độ khó mặc định normal")
+	host.set_difficulty("hard")
+	hub.pump()
+	check(guest.lobby_difficulty == "hard", "host đổi độ khó, mọi người thấy")
+	guest.set_difficulty("relaxed")
+	hub.pump()
+	check(host.lobby_difficulty == "hard", "người không phải host không đổi được độ khó")
+	host.set_difficulty("impossible")
+	hub.pump()
+	check(host.lobby_difficulty == "hard" and host.last_error == "bad_difficulty", "mức lạ bị từ chối")

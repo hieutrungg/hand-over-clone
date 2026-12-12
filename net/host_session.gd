@@ -60,6 +60,8 @@ func handle(peer: int, msg: Dictionary) -> void:
 			_on_rematch(peer)
 		NetProtocol.SET_MACHINE:
 			_on_set_machine(peer, msg)
+		NetProtocol.SET_DIFFICULTY:
+			_on_set_difficulty(peer, msg)
 		NetProtocol.START:
 			_on_start(peer)
 		NetProtocol.COMMAND:
@@ -98,6 +100,18 @@ func _on_join(peer: int, msg: Dictionary) -> void:
 		return
 	_add_member(peer, Ser.get_string(msg, "name"))
 	_welcome(peer)
+	_broadcast_lobby()
+
+
+## Host đổi độ khó ở phòng chờ; chỉ nhận các mức có trong balance.json.
+func _on_set_difficulty(peer: int, msg: Dictionary) -> void:
+	if peer != HOST_PEER or engine != null:
+		return
+	var level: String = Ser.get_string(msg, "level")
+	if not Ser.get_dict(settings, "difficulty").has(level):
+		_error(peer, "bad_difficulty")
+		return
+	settings["difficulty_level"] = level
 	_broadcast_lobby()
 
 
@@ -233,6 +247,7 @@ func _broadcast_lobby() -> void:
 			"max": max_players,
 			"code": code,
 			"machine": Ser.get_string(settings, "machine", "jaw"),
+			"difficulty": Ser.get_string(settings, "difficulty_level", "normal"),
 		}))
 
 

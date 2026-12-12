@@ -6,8 +6,10 @@ signal ready_changed(ready: bool)
 signal start_pressed
 signal leave_pressed
 signal machine_chosen(machine_id: String)
+signal difficulty_chosen(level: String)
 
 const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "rotate"]
+const LEVELS: Array[String] = ["relaxed", "normal", "hard", "extreme"]
 
 var client: NetClient = null
 
@@ -18,6 +20,7 @@ var _hint: Label
 var _ready_btn: Button
 var _start: Button
 var _machine_btn: Button
+var _difficulty_btn: Button
 var _leave: Button
 var _is_ready: bool = false
 
@@ -53,6 +56,7 @@ func _ready() -> void:
 	_hint.add_theme_color_override("font_color", Color(1, 0.7, 0.5))
 	column.add_child(_hint)
 	_machine_btn = _button(column, _on_machine)
+	_difficulty_btn = _button(column, _on_difficulty)
 	_ready_btn = _button(column, _on_ready)
 	_start = _button(column, func() -> void: start_pressed.emit())
 	_leave = _button(column, func() -> void: leave_pressed.emit())
@@ -72,6 +76,12 @@ func bind(p_client: NetClient) -> void:
 	client.lobby_changed.connect(refresh)
 	client.error_received.connect(func(code: String) -> void: _hint.text = EventText.error_text(code))
 	refresh()
+
+
+func _on_difficulty() -> void:
+	if client == null or not client.is_host:
+		return
+	difficulty_chosen.emit(LEVELS[(LEVELS.find(client.lobby_difficulty) + 1) % LEVELS.size()])
 
 
 func _on_machine() -> void:
@@ -103,6 +113,8 @@ func refresh() -> void:
 	_list.text = "\n".join(lines)
 	_machine_btn.text = EventText.t("UI_MACHINE") % EventText.t("MACHINE_" + client.lobby_machine.to_upper())
 	_machine_btn.disabled = not client.is_host
+	_difficulty_btn.text = EventText.t("UI_DIFFICULTY") % EventText.t("LEVEL_" + client.lobby_difficulty.to_upper())
+	_difficulty_btn.disabled = not client.is_host
 	_ready_btn.visible = not client.is_host
 	_ready_btn.text = EventText.t("UI_NOT_READY") if _is_ready else EventText.t("UI_READY")
 	_start.visible = client.is_host

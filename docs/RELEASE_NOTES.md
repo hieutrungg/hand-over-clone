@@ -1,0 +1,31 @@
+# Table of Hands v0.1: bản chơi thử cho bạn bè
+
+Bản dựng đầu tiên của game party kinh dị 2-5 người, làm bằng Godot (clone lấy cảm hứng từ HANDS OVER, không dùng tài nguyên của game gốc).
+
+**Tải:** `TableOfHands.exe` (khoảng 145 MB, chạy độc lập, không cần cài, chỉ dành cho Windows 64-bit).
+
+## Có gì trong bản này
+- **4 máy chơi:** Jaw (hàm răng, tránh nút mìn), Box (quay tay để tăng áp suất, găng đấm bật ra), Buzz Wire (dẫn vòng dọc dây điện, chạm là mất mạng), Doll (búp bê đèn xanh đèn đỏ, cử động lúc đỏ là bị bắt). Có chế độ **Xoay vòng**: mỗi vòng một máy.
+- **Chơi nhiều người:** 2-5 người qua mạng (mã phòng 6 ký tự), hoặc chơi một mình với bot.
+- **Luật chung:** 3 mạng (mất mạng thì mất dần hai bàn tay), 26 thẻ bài (bẫy, câm lặng, trộm bài, Event như đứa trẻ, nhện, xạ thủ...), người bị loại thành ma và có thể thì thầm.
+- **Độ khó:** 4 mức (thoải mái, bình thường, khó, cực khó).
+- **Ngôn ngữ:** Tiếng Anh và Tiếng Việt (phím L để đổi).
+- **Điều khiển:** chuột trái bấm nút/thẻ. Box: bấm tay quay (chuột phải hoặc Space = quay nhanh). Wire: giữ chuột trái trên vòng rồi kéo theo dây. Doll: bấm nút lớn hoặc Space khi búp bê quay lưng. F phản ứng với đứa trẻ, 1-4 cử chỉ, W thì thầm khi là ma.
+
+## Cách chơi nhanh
+1. Chạy `TableOfHands.exe`. Nếu Windows báo "Windows protected your PC": bấm **More info**, rồi **Run anyway** (file chưa ký số).
+2. **Chơi với bot:** chọn máy và độ khó, bấm "Chơi với bot".
+3. **Chơi mạng:** một người bấm "Mở phòng" và gửi mã phòng cho mọi người. Người khác nhập IP của host và mã, bấm "Vào phòng". Host chọn máy trong phòng chờ, mọi người bấm Sẵn sàng, host bấm Bắt đầu.
+4. Cùng mạng LAN thì chơi được ngay. Qua Internet, host cần mở cổng **UDP 24680** (hoặc dùng VPN kiểu Radmin/ZeroTier/Tailscale).
+
+## Đã biết / chưa có
+- Đây là bản chơi thử: độ khó và số liệu cân bằng mới chỉnh bằng bot, chưa qua người chơi thật. Rất cần phản hồi về cảm giác tay quay, kéo vòng dây, nút Doll và độ dài mỗi vòng.
+- Mô hình máy dựng bằng khối cơ bản; một số âm thanh (nhịp tim, thì thầm) là âm tổng hợp.
+- Chưa có icon, chưa ký số, chưa có chọn độ khó trong phòng chờ.
+- Có thể còn lỗi: nếu gặp, ghi lại máy đang chơi, số người, và bước nào gây lỗi.
+- File được xuất bằng Godot 4.7 từ dự án viết trên Godot 4.5.1.
+
+## Tài nguyên bên ngoài (CC0)
+Âm thanh va chạm: Kenney Impact Sounds. Bàn, đèn lồng, ghế: Poly Haven. Nhân vật: Quaternius Universal Base Characters. Chi tiết ở `CREDITS.md`.
+
+Mã nguồn: https://github.com/hieutrungg/hand-over-clone

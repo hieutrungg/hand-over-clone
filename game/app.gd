@@ -25,6 +25,7 @@ var _shot_path: String = ""
 
 
 func _ready() -> void:
+	GameSettings.load_and_apply()
 	balance = _load_json("res://data/balance.json")
 	registry = CardRegistry.load_file("res://data/cards.json")
 	_parse_args()
@@ -179,6 +180,7 @@ func _open_lobby() -> void:
 	_lobby.ready_changed.connect(_client.set_ready)
 	_lobby.start_pressed.connect(_client.request_start)
 	_lobby.machine_chosen.connect(_client.set_machine)
+	_lobby.difficulty_chosen.connect(_client.set_difficulty)
 	_lobby.leave_pressed.connect(func() -> void:
 		if _client != null:
 			_client.leave()
