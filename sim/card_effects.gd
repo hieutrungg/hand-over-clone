@@ -312,12 +312,13 @@ static func resolve_infant(cc: CardContext, target_id: int, pressed_f_in_time: b
 static func eliminate(p: PlayerState, reason: String) -> Array[GameEvent]:
 	if not p.alive:
 		return []
+	var lives_lost: int = p.lives  # 0 nếu đã trừ ở LifeLost
 	p.lives = 0
 	p.alive = false
 	p.ghost = true
 	p.cards = []
 	p.effects = []
-	return [GameEvent.make(GameEvent.PLAYER_ELIMINATED, {"player": p.id, "reason": reason})]
+	return [GameEvent.make(GameEvent.PLAYER_ELIMINATED, {"player": p.id, "reason": reason, "lives_lost": lives_lost})]
 
 
 # ---------------------------------------------------------------- hết hạn

@@ -44,7 +44,7 @@ func _build() -> void:
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.fit_content = false
-	_log.custom_minimum_size = Vector2(430, 250)
+	_log.custom_minimum_size = Vector2(430, 160)
 	_log.add_theme_font_size_override("normal_font_size", 15)
 	_log.add_theme_font_size_override("bold_font_size", 15)
 	var log_panel: PanelContainer = _panel(_log)
@@ -72,7 +72,7 @@ func _build() -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prompt.offset_bottom = -190
+	_prompt.offset_bottom = -206
 	_prompt.custom_minimum_size = Vector2(900, 32)
 	add_child(_prompt)
 
@@ -80,7 +80,7 @@ func _build() -> void:
 	hand_area.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	hand_area.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	hand_area.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	hand_area.offset_bottom = -14
+	hand_area.offset_bottom = -30
 	add_child(hand_area)
 	_hand_title = _label(15, Color(0.85, 0.85, 0.85))
 	hand_area.add_child(_hand_title)
@@ -187,7 +187,7 @@ func refresh(view: GameView) -> void:
 	var last: String = EventText.t("HUD_NONE")
 	if view.last_played_card != &"":
 		last = EventText.card_name(registry, String(view.last_played_card), false)
-	_info.text = "%s\n%s\n%s" % [
+	_info.text = "%s  |  %s\n%s" % [
 		EventText.t("HUD_ROUND") % view.round_index,
 		EventText.t(direction_key),
 		EventText.t("HUD_LAST_CARD") % last,
@@ -249,7 +249,9 @@ func _players_text(view: GameView) -> String:
 
 func _refresh_prompt(view: GameView) -> void:
 	if view.is_ghost():
-		_prompt.text = EventText.t("HUD_GHOST_PROMPT") % view.whispers_left if view.whispers_left > 0 else EventText.t("HUD_GHOST_WATCH")
+		var base: String = EventText.t("HUD_GHOST_PROMPT") % view.whispers_left if view.whispers_left > 0 else EventText.t("HUD_GHOST_WATCH")
+		var pick: String = view.player_name(view.my_bet) if view.my_bet >= 0 else EventText.t("WORD_NONE")
+		_prompt.text = "%s\n%s" % [base, EventText.t("HUD_GHOST_BET") % pick]
 		return
 	if view.infant_target == view.my_id:
 		_prompt.text = EventText.t("HUD_INFANT_PROMPT")
@@ -269,8 +271,9 @@ func _refresh_prompt(view: GameView) -> void:
 			press_key = "HUD_WIRE_HINT"
 		elif view.machine_id() == "simon":
 			press_key = "HUD_SIMON_HINT"
-		var cards_first: bool = view.presses_done == 0 and not (view.machine_id() in ["wire", "doll", "simon"] and (view.played_this_turn > 0 or view.playable.is_empty()))
-		var hint: String = EventText.t("HUD_PLAY_CARDS_HINT") if cards_first else EventText.t(press_key)
+		var hint: String = EventText.t(press_key)
+		if not view.playable.is_empty():
+			hint = "%s\n%s" % [EventText.t("HUD_PLAY_CARDS_HINT"), hint]
 		_prompt.text = hint if notes.is_empty() else "%s\n%s" % [hint, "  ".join(notes)]
 		return
 	_prompt.text = ""

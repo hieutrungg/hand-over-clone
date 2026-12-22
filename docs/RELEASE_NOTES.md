@@ -8,9 +8,10 @@ Bản dựng đầu tiên của game party kinh dị 2-5 người, làm bằng G
 - **5 máy chơi:** Jaw (hàm răng, tránh nút mìn), Simon (nhớ chuỗi đèn màu, sai là mất mạng), Box (quay tay để tăng áp suất, găng đấm bật ra), Buzz Wire (dẫn vòng dọc dây điện, chạm là mất mạng), Doll (búp bê đèn xanh đèn đỏ, cử động lúc đỏ là bị bắt). Có chế độ **Xoay vòng**: mỗi vòng một máy. Phòng chờ chỉnh được số mạng, giờ lượt, bật/tắt thẻ Trap và Event.
 - **Chơi nhiều người:** 2-5 người qua mạng (mã phòng 6 ký tự), hoặc chơi một mình với bot.
 - **Luật chung:** 3 mạng (mất mạng thì mất dần hai bàn tay), 26 thẻ bài (bẫy, câm lặng, trộm bài, Event như đứa trẻ, nhện, xạ thủ...), người bị loại thành ma và có thể thì thầm.
+- **Cuối trận:** bảng thống kê (thẻ đã dùng, mạng đã mất, cược của ma đúng hay trật) và đếm ngược 9 giây rồi host kéo cả bàn về phòng chờ.
 - **Độ khó:** 4 mức (thoải mái, bình thường, khó, cực khó).
 - **Ngôn ngữ:** Tiếng Anh và Tiếng Việt (phím L để đổi).
-- **Điều khiển:** chuột trái bấm nút/thẻ. Box: bấm tay quay (chuột phải hoặc Space = quay nhanh). Wire: giữ chuột trái trên vòng rồi kéo theo dây. Doll: bấm nút lớn hoặc Space khi búp bê quay lưng. Simon: xem đèn nháy rồi bấm ô màu (hoặc phím mũi tên) theo đúng chuỗi. F phản ứng với đứa trẻ, 1-4 cử chỉ, W thì thầm khi là ma.
+- **Điều khiển:** chuột trái bấm nút/thẻ. Box: bấm tay quay (chuột phải hoặc Space = quay nhanh). Wire: giữ chuột trái trên vòng rồi kéo theo dây. Doll: bấm nút lớn hoặc Space khi búp bê quay lưng. Simon: xem đèn nháy rồi bấm ô màu (hoặc phím mũi tên) theo đúng chuỗi. F phản ứng với đứa trẻ, 1-4 cử chỉ, W thì thầm, B cược người sẽ thắng (khi là ma).
 
 ## Cách chơi nhanh
 1. Chạy `TableOfHands.exe`. Nếu Windows báo "Windows protected your PC": bấm **More info**, rồi **Run anyway** (file chưa ký số).

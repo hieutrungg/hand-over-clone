@@ -7,6 +7,8 @@ const BANDAGE: Color = Color(0.92, 0.9, 0.82)
 const BLOOD: Color = Color(0.62, 0.08, 0.08)
 const ARM_DROP: float = 1.2
 const ELBOW_BEND: float = 0.9
+const HAND_REST_Y: float = 0.76
+const GHOST_TRANSPARENCY: float = 0.72
 
 var _body: MeshInstance3D
 var _head: MeshInstance3D
@@ -58,7 +60,7 @@ func build(p_name: String, color: Color, show_body: bool, variant: int = 0) -> v
 		hand.mesh = box
 		var material: StandardMaterial3D = _material(SKIN)
 		hand.material_override = material
-		hand.position = Vector3(0.32 * float(side), 0.76, -0.55)
+		hand.position = Vector3(0.32 * float(side), HAND_REST_Y, -0.55)
 		add_child(hand)
 		_hands.append(hand)
 		_hand_materials.append(material)
@@ -77,7 +79,7 @@ func build(p_name: String, color: Color, show_body: bool, variant: int = 0) -> v
 	_label.pixel_size = 0.006
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
-	_label.position = Vector3(0, 2.45, 0.45)
+	_label.position = Vector3(0, 2.1, 0.45)
 	_label.visible = show_body
 	add_child(_label)
 
@@ -160,16 +162,26 @@ func apply_state(p_name: String, hands_lost: int, alive: bool, active: bool) -> 
 	for m: StandardMaterial3D in [_body_material, _head_material]:
 		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if not alive else BaseMaterial3D.TRANSPARENCY_DISABLED
 		m.albedo_color.a = alpha
+	# Mô hình người dùng vật liệu riêng nên phải làm mờ từng mesh; tay cũng mờ theo.
+	var faded: Array[Node] = []
+	faded.append_array(_hands)
+	if _model != null:
+		faded.append_array(_model.find_children("*", "MeshInstance3D", true, false))
+	for node: Node in faded:
+		if node is GeometryInstance3D:
+			var mesh: GeometryInstance3D = node
+			mesh.transparency = 0.0 if alive else GHOST_TRANSPARENCY
 	_body_material.emission_enabled = active
 	_body_material.emission = _base_color
 	_body_material.emission_energy_multiplier = 0.5
 
 
 ## Mất tay: tay giật mạnh, máu bắn tung tóe, người rung một nhịp.
-func play_hand_loss(hand_index: int) -> void:
-	var i: int = clampi(hand_index, 0, maxi(_hands.size() - 1, 0))
+## Tay mất theo thứ tự 0 rồi 1, khớp với `apply_state` (còn 1 tay = vừa mất tay 0).
+func play_hand_loss(hands_left: int) -> void:
 	if _hands.is_empty():
 		return
+	var i: int = clampi(_hands.size() - 1 - hands_left, 0, _hands.size() - 1)
 	var hand: MeshInstance3D = _hands[i]
 	var burst: CPUParticles3D = CPUParticles3D.new()
 	var drop: SphereMesh = SphereMesh.new()
@@ -195,7 +207,7 @@ func play_hand_loss(hand_index: int) -> void:
 	burst.finished.connect(burst.queue_free)
 	if not is_inside_tree():
 		return
-	var base: Vector3 = hand.position
+	var base: Vector3 = Vector3(hand.position.x, HAND_REST_Y, hand.position.z)
 	var tween: Tween = create_tween()
 	tween.tween_property(hand, "position", base + Vector3(0, 0.45, 0.2), 0.08)
 	tween.tween_property(hand, "position", base, 0.35)
@@ -214,18 +226,17 @@ func show_gesture(text: String) -> void:
 		_gesture_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		_gesture_label.no_depth_test = true
 		_gesture_label.modulate = Color(1, 0.85, 0.5)
-		_gesture_label.position = Vector3(0, 2.9, 0.45)
+		_gesture_label.position = Vector3(0, 2.5, 0.45)
 		add_child(_gesture_label)
 	_gesture_label.text = text
 	_gesture_label.visible = true
 	_gesture_serial += 1
 	var serial: int = _gesture_serial
 	var hand: Node3D = _hands[0] if not _hands.is_empty() else null
-	var rest: float = hand.position.y if hand != null else 0.0
 	if hand != null:
-		hand.position.y = rest + 0.35
+		hand.position.y = HAND_REST_Y + 0.35
 	await get_tree().create_timer(2.0).timeout
 	if serial == _gesture_serial:
 		_gesture_label.visible = false
 		if hand != null:
-			hand.position.y = rest
+			hand.position.y = HAND_REST_Y

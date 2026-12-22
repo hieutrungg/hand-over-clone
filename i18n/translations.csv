@@ -56,7 +56,7 @@ HUD_YOUR_TURN,YOUR TURN,ĐẾN LƯỢT BẠN
 HUD_TURN_OF,%s's turn,Lượt của %s
 HUD_TURN_ENDS_IN,Your turn ends in %d,Lượt của bạn kết thúc sau %d giây
 HUD_PRESS_HINT,Click a button on the machine,Bấm vào một nút trên máy
-HUD_PLAY_CARDS_HINT,Click a card to play it before you press,Bấm một thẻ để dùng trước khi bấm nút
+HUD_PLAY_CARDS_HINT,Play a card first if you want,Muốn dùng thẻ thì bấm thẻ trước
 HUD_WAIT,Waiting for other players...,Đang chờ người chơi khác...
 HUD_ROUND,Round %d,Vòng %d
 HUD_DIRECTION_CW,Direction: clockwise,Chiều: kim đồng hồ
@@ -72,7 +72,7 @@ HUD_PRESSURE,Pressure %.0f / %.0f (x%.2f),Áp suất %.0f / %.0f (x%.2f)
 HUD_CRANK_HINT,Click the crank (right-click or Space = fast),Bấm vào tay quay (chuột phải hoặc Space = quay nhanh)
 HUD_YOUR_HAND,Your hand,Tay bài của bạn
 HUD_NO_CARDS,No cards,Hết thẻ
-HUD_KEYS,[Click] press / play card   [F] react to the child   [1-4] gesture   [W] whisper (ghost)   [Space] crank (Box)   [L] language,[Chuột] bấm nút / dùng thẻ   [F] phản ứng với đứa trẻ   [1-4] cử chỉ   [W] thì thầm (bóng ma)   [Space] quay (máy Box)   [L] đổi ngôn ngữ
+HUD_KEYS,[Click] press / play card   [F] react to the child   [1-4] gesture   [W] whisper / [B] bet (ghost)   [Space] Box / Doll   [L] language   [Esc] menu,[Chuột] bấm nút / dùng thẻ   [F] phản ứng với đứa trẻ   [1-4] cử chỉ   [W] thì thầm / [B] cược (bóng ma)   [Space] Box / Doll   [L] ngôn ngữ   [Esc] menu
 HUD_INFANT_PROMPT,A child attacks you! Press F now!,Đứa trẻ tấn công bạn! Bấm F ngay!
 HUD_KNOWN_MINE,You know button %d is a mine,Bạn biết nút %d là mìn
 HUD_KNOWN_SAFE,You know button %d is safe,Bạn biết nút %d an toàn
@@ -232,3 +232,14 @@ CARD_SHORTEN,Shorten,Rút gọn
 CARD_SHORTEN_DESC,Remove the last color from the sequence for your turn only.,Bỏ màu cuối của chuỗi trong lượt này của bạn.
 CARD_STRETCH,Stretch,Kéo dài
 CARD_STRETCH_DESC,The next player must repeat one extra random color this turn.,Người kế phải bấm thêm một màu ngẫu nhiên trong lượt của họ.
+UI_STAT_LINE,%s: %d cards used / %d lives lost,%s: đã dùng %d thẻ / mất %d mạng
+UI_DRAFT_TIMER,Cards are picked for you in %d s,Tự chọn thẻ sau %d giây
+UI_AUTO_LOBBY,Back to lobby in %d s,Về phòng chờ sau %d giây
+MSG_GHOST_BET,%s bets that %s will win,%s cược rằng %s sẽ thắng
+MSG_BET_WON,%s's bet on %s paid off,Lời cược của %s vào %s đã trúng
+MSG_BET_LOST,%s's bet on %s failed,Lời cược của %s vào %s đã trật
+HUD_GHOST_BET,[B] bet on who wins (current: %s),[B] cược người sẽ thắng (đang cược: %s)
+WORD_NONE,nobody,chưa ai
+ERR_BAD_BET_TARGET,You can only bet on a living player other than yourself,Chỉ cược được vào người còn sống và không phải chính bạn
+UI_BET_WON,Your bet on %s was right!,Bạn cược đúng vào %s!
+UI_BET_LOST,Your bet on %s was wrong,Bạn cược trật vào %s

@@ -3,11 +3,15 @@ extends Control
 ## Màn kết thúc trận: người thắng, số vòng, chơi lại.
 
 signal play_again
+signal countdown_finished
 
 var _title: Label
 var _winner: Label
 var _rounds: Label
+var _stats: Label
+var _countdown: Label
 var _button: Button
+var _remaining: float = 0.0
 
 
 func _ready() -> void:
@@ -34,6 +38,14 @@ func _ready() -> void:
 	_rounds.add_theme_font_size_override("font_size", 18)
 	_rounds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_rounds)
+	_stats = Label.new()
+	_stats.add_theme_font_size_override("font_size", 16)
+	_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_stats)
+	_countdown = Label.new()
+	_countdown.add_theme_font_size_override("font_size", 16)
+	_countdown.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	column.add_child(_countdown)
 	_button = Button.new()
 	_button.custom_minimum_size = Vector2(240, 56)
 	_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -42,8 +54,9 @@ func _ready() -> void:
 	visible = false
 
 
-func show_result(winner_name: String, human_won: bool, rounds: int) -> void:
+func show_result(winner_name: String, human_won: bool, rounds: int, stats_text: String = "") -> void:
 	visible = true
+	_stats.text = stats_text
 	_title.text = EventText.t("UI_RESULT_TITLE")
 	if human_won:
 		_winner.text = EventText.t("UI_YOU_WIN")
@@ -55,6 +68,31 @@ func show_result(winner_name: String, human_won: bool, rounds: int) -> void:
 
 func hide_result() -> void:
 	visible = false
+	_remaining = 0.0
+	if _countdown != null:
+		_countdown.text = ""
+
+
+## Đếm ngược rồi phát countdown_finished đúng một lần.
+func start_countdown(seconds: float) -> void:
+	_remaining = seconds
+	_refresh_countdown()
+
+
+func _process(delta: float) -> void:
+	if _remaining <= 0.0:
+		return
+	_remaining -= delta
+	if _remaining <= 0.0:
+		_remaining = 0.0
+		_countdown.text = ""
+		countdown_finished.emit()
+		return
+	_refresh_countdown()
+
+
+func _refresh_countdown() -> void:
+	_countdown.text = EventText.t("UI_AUTO_LOBBY") % ceili(_remaining)
 
 
 func winner_text() -> String:
@@ -71,6 +109,7 @@ func show_message(text: String) -> void:
 	_title.text = EventText.t("UI_RESULT_TITLE")
 	_winner.text = text
 	_rounds.text = ""
+	_stats.text = ""
 	_button.text = EventText.t("UI_BACK")
 
 

@@ -28,7 +28,7 @@ const CLOSED: String = "closed"      # {reason}
 const BACK_TO_LOBBY: String = "lobby_again" # host đã mở lại phòng chờ sau ván
 
 ## Lệnh game người chơi được phép gửi, cùng các khóa được giữ lại.
-const COMMAND_TYPES: Array[String] = ["choose_keep_replace", "pick_cards", "use_card", "press", "infant_response", "ghost_whisper", "gesture"]
+const COMMAND_TYPES: Array[String] = ["choose_keep_replace", "pick_cards", "use_card", "press", "infant_response", "ghost_whisper", "ghost_bet", "gesture"]
 
 
 static func make(type: String, fields: Dictionary = {}) -> Dictionary:
@@ -94,6 +94,8 @@ static func sanitize_command(raw: Dictionary) -> Dictionary:
 					clean["input"]["y"] = clampf(wy, -1.0, 2.0)
 		"gesture":
 			clean["gesture"] = Ser.get_int(raw, "gesture", 0)
+		"ghost_bet":
+			clean["target"] = Ser.get_int(raw, "target", -1)
 		"infant_response":
 			clean["in_time"] = Ser.get_bool(raw, "in_time")
 	return clean

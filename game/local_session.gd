@@ -61,9 +61,10 @@ func submit(command: Dictionary) -> Array[GameEvent]:
 	return engine.apply(full)
 
 
-## Đồng hồ chỉ chạy khi tới lượt người chơi (bot ra lệnh tức thì).
+## Giờ lượt chỉ chạy khi tới lượt người chơi (bot ra lệnh tức thì); thời gian chờ cử chỉ/cược luôn chạy.
 func tick(dt: float) -> Array[GameEvent]:
 	if not human_must_act():
+		engine.advance_clock(dt)
 		var none: Array[GameEvent] = []
 		return none
 	return engine.advance_time(dt)

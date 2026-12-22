@@ -47,9 +47,12 @@ var _turn_serial: int = 0
 var _infant_timer: float = 0.0
 ## Số lời thì thầm ghost đã dùng trong vòng này: {player_id: số lần}.
 var _whispers_used: Dictionary = {}
+## Cược của ghost vào người sẽ thắng trận: {ghost_id: target_id}. Chỉ để thống kê, không đổi luật.
+var _bets: Dictionary = {}
 ## Đồng hồ mô phỏng (cộng dồn từ advance_time, mọi pha) và lần cử chỉ gần nhất của từng người.
 var _clock: float = 0.0
 var _last_gesture: Dictionary = {}
+var _last_bet: Dictionary = {}
 
 
 ## Thứ tự máy khi `settings.machine` = "rotate": vòng 1 máy đầu, vòng 2 máy kế...
@@ -173,6 +176,8 @@ func apply(command: Dictionary) -> Array[GameEvent]:
 		return _gesture(player, command)
 	if Ser.get_string(command, "type") == "ghost_whisper":
 		return _ghost_whisper(player)
+	if Ser.get_string(command, "type") == "ghost_bet":
+		return _ghost_bet(player, Ser.get_int(command, "target", -1))
 	if not player.alive:
 		return _fail("dead")
 	match Ser.get_string(command, "type"):
@@ -227,11 +232,44 @@ func _ghost_whisper(player: PlayerState) -> Array[GameEvent]:
 	return events
 
 
-## Host gọi mỗi khung hình (hoặc test gọi thẳng). Xử lý hết giờ lượt và hết giờ bấm F.
+## Người chơi mà ghost này đang cược (-1 nếu chưa cược).
+func bet_of(player_id: int) -> int:
+	return Ser.get_int(_bets, str(player_id), -1)
+
+
+## Ghost đặt hoặc đổi cược vào một người còn sống. Chỉ là thống kê: không đổi mìn, thẻ, mạng hay lượt.
+func _ghost_bet(player: PlayerState, target_id: int) -> Array[GameEvent]:
+	if not player.ghost:
+		return _fail("not_ghost")
+	var target: PlayerState = match_state.player_by_id(target_id)
+	if target == null or not target.alive or target.id == player.id:
+		return _fail("bad_bet_target")
+	var key: String = str(player.id)
+	var cooldown: float = Ser.get_float(Ser.get_dict(match_state.settings, "ghost"), "bet_cooldown_seconds", 1.0)
+	if _last_bet.has(key) and _clock - Ser.get_float(_last_bet, key) < cooldown:
+		return _fail("bet_cooldown")
+	_last_bet[key] = _clock
+	_bets[key] = target.id
+	var events: Array[GameEvent] = []
+	events.append(GameEvent.make(GameEvent.GHOST_BET, {"player": player.id, "target": target.id}))
+	return events
+
+
+## Chỉ chạy đồng hồ thời gian chờ (cử chỉ, cược), không đụng giờ lượt.
+func advance_clock(dt: float) -> void:
+	_clock += dt
+
+
+## Host gọi mỗi khung hình (hoặc test gọi thẳng). Xử lý hết giờ chọn thẻ, hết giờ lượt và hết giờ bấm F.
 func advance_time(dt: float) -> Array[GameEvent]:
 	last_error = ""
-	_clock += dt
+	advance_clock(dt)
 	var events: Array[GameEvent] = []
+	if phase == Phase.DRAFT and _draft_seconds() > 0.0:
+		match_state.round_state.turn_timer -= dt
+		if match_state.round_state.turn_timer <= 0.0:
+			_handle_draft_timeout(events)
+		return events
 	if phase != Phase.TURN:
 		return events
 	var infant_id: int = infant_target()
@@ -302,6 +340,7 @@ func _start_round(events: Array[GameEvent]) -> void:
 		"players": ids,
 	}))
 	phase = Phase.DRAFT
+	round_state.turn_timer = _draft_seconds()
 	_drafts.clear()
 	for p: PlayerState in alive:
 		var slot: DraftSlot = DraftSlot.new()
@@ -388,6 +427,29 @@ func _pick_cards(player: PlayerState, command: Dictionary) -> Array[GameEvent]:
 	return events
 
 
+## Giờ chọn thẻ; phòng đặt giờ lượt "không giới hạn" thì chọn thẻ cũng không giới hạn (0).
+func _draft_seconds() -> float:
+	if _int("turn_seconds", 30) <= 0:
+		return 0.0
+	return Ser.get_float(match_state.settings, "draft_seconds", 45.0)
+
+
+## Hết giờ chọn thẻ: ai chưa xong thì giữ thẻ cũ (KEEP) và được bốc ngẫu nhiên phần còn thiếu.
+func _handle_draft_timeout(events: Array[GameEvent]) -> void:
+	for p: PlayerState in match_state.alive_players():
+		if draft_stage(p.id) == STAGE_DONE:
+			continue
+		events.append(GameEvent.make(GameEvent.TURN_TIMEOUT, {"player": p.id}))
+		if draft_stage(p.id) == STAGE_CHOICE:
+			events.append_array(_choose_keep_replace(p, {"choice": KEEP}))
+		if draft_stage(p.id) == STAGE_PICK:
+			var order: Array[int] = []
+			for i: int in draft_offered(p.id).size():
+				order.append(i)
+			rng.shuffle(order)
+			events.append_array(_pick_cards(p, {"indices": order.slice(0, draft_need(p.id))}))
+
+
 ## Khi mọi người còn sống đã xong draft thì chọn người đi đầu và bắt đầu lượt.
 func _try_start_play(events: Array[GameEvent]) -> void:
 	if phase != Phase.DRAFT:
@@ -418,6 +480,10 @@ func _begin_turn(player_id: int, events: Array[GameEvent]) -> void:
 	machine.begin_turn(player_id)
 	_presses_required = _required_presses(player)
 	var seconds: float = Ser.get_float(match_state.settings, "turn_seconds", 30.0)
+	# Máy có giới hạn riêng (Wire) thì lấy số nhỏ hơn; phòng "không giới hạn" (0) giữ nguyên.
+	var limit: float = Ser.get_float(Ser.get_dict(match_state.settings, String(machine.get_id())), "time_limit_s", 0.0)
+	if seconds > 0.0 and limit > 0.0:
+		seconds = minf(seconds, limit)
 	round_state.turn_timer = seconds
 	events.append(GameEvent.make(GameEvent.TURN_STARTED, {
 		"player": player_id,
@@ -562,15 +628,20 @@ func _check_match_end(events: Array[GameEvent]) -> bool:
 	winner_id = alive[0].id if alive.size() == 1 else -1
 	phase = Phase.MATCH_OVER
 	events.append(GameEvent.make(GameEvent.MATCH_ENDED, {"winner": winner_id}))
+	for key: String in _bets:
+		var target: int = Ser.get_int(_bets, key, -1)
+		events.append(GameEvent.make(GameEvent.BET_RESULT, {"player": key.to_int(), "target": target, "won": target == winner_id}))
 	return true
 
 
 func _lose_life(player: PlayerState, amount: int, reason: String, events: Array[GameEvent]) -> void:
-	player.lives = maxi(player.lives - amount, 0)
+	var lost: int = mini(amount, player.lives)
+	player.lives -= lost
 	player.hands_lost += amount
 	events.append(GameEvent.make(GameEvent.LIFE_LOST, {
 		"player": player.id,
 		"lives": player.lives,
+		"amount": lost,
 		"hands_left": maxi(_int("hands", 2) - player.hands_lost, 0),
 		"reason": reason,
 	}))

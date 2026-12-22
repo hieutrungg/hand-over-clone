@@ -51,7 +51,7 @@ func _ready() -> void:
 	_list = RichTextLabel.new()
 	_list.bbcode_enabled = true
 	_list.fit_content = true
-	_list.custom_minimum_size = Vector2(0, 160)
+	_list.custom_minimum_size = Vector2(0, 130)
 	column.add_child(_list)
 	_hint = Label.new()
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

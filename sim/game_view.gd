@@ -31,6 +31,8 @@ var machine: Dictionary = {}
 var known: Dictionary = {}
 ## Lời thì thầm còn lại của mình (chỉ ghost mới > 0).
 var whispers_left: int = 0
+## Người mà mình (ghost) đang cược sẽ thắng, -1 nếu chưa cược.
+var my_bet: int = -1
 
 
 static func from_engine(engine: RuleEngine, player_id: int) -> GameView:
@@ -73,6 +75,7 @@ static func from_engine(engine: RuleEngine, player_id: int) -> GameView:
 		v.draft_offered = engine.draft_offered(player_id)
 		v.known = Ser.get_dict(engine.machine.private_view(player_id), "known").duplicate(true)
 		v.whispers_left = engine.whispers_left(player_id)
+		v.my_bet = engine.bet_of(player_id)
 	v.machine = engine.machine.public_view().duplicate(true)
 	return v
 
@@ -165,6 +168,7 @@ func to_dict() -> Dictionary:
 		"machine": machine.duplicate(true),
 		"known": known.duplicate(true),
 		"whispers_left": whispers_left,
+		"my_bet": my_bet,
 	}
 
 
@@ -195,6 +199,7 @@ static func from_dict(d: Dictionary) -> GameView:
 	v.machine = Ser.get_dict(d, "machine").duplicate(true)
 	v.known = Ser.get_dict(d, "known").duplicate(true)
 	v.whispers_left = Ser.get_int(d, "whispers_left")
+	v.my_bet = Ser.get_int(d, "my_bet", -1)
 	return v
 
 

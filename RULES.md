@@ -18,7 +18,7 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Return | Thẻ kế tiếp bạn chơi quay về tay, trừ Return và Event; cờ bị dùng hết dù có trả hay không | |
 | Mimic | Chép `last_played_card` (không phân biệt ai chơi); sau đó Mimic trở thành thẻ cuối nên không bị chép lại; chép không có gì thì mất không | GS nói "người khác chơi"; cần xem video |
 | Reset | Chọn ngẫu nhiên trong số người sống (kể cả người chơi), ghi vào `RoundState.forced_next` | RuleEngine dùng rồi xóa |
-| Steal | Từ một đối thủ **sống** có thẻ; không giới hạn tay tối đa khi nhận | Thẻ riêng tư: `StealResult` cho người trộm, `StolenNotice` cho nạn nhân |
+| Steal | Từ một đối thủ **sống** có thẻ; không giới hạn tay tối đa khi nhận (Steal mất 1 được 1 nên không cần `max_hand`) | Thẻ riêng tư: `StealResult` cho người trộm, `StolenNotice` cho nạn nhân |
 | Shuffle / Replacement | Rút thẻ ngẫu nhiên theo máy hiện tại, giữ nguyên số lượng; không ra Heal cho người đầy máu | |
 | Event | Chọn đều giữa gunman / spiders / infant (`params.kinds`). Gunman: loại một người sống ngẫu nhiên (có thể là bạn). Infant: gắn `infant_attack`, `resolve_infant` quyết định sống/chết theo F | Tùy chọn phòng tắt Event để sau |
 | Người bị loại | `lives = 0`, ghost, mất hết thẻ và hiệu ứng | RuleEngine xử lý nếu đó là người đang có lượt |
@@ -30,6 +30,7 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Tình huống | Cách chốt | Ghi chú |
 |---|---|---|
 | Chọn thẻ đầu vòng | Tay trống: chọn `hand_target` trong `offered_cards` thẻ gợi ý. Còn thẻ: KEEP (chọn thêm `hand_target - số thẻ`) hoặc REPLACE (bỏ hết, chọn `hand_target`). Đủ thẻ rồi thì KEEP xong ngay | DEV_SPEC 4.6 [SUY LUẬN] |
+| Hết giờ chọn thẻ | Quá `draft_seconds` (45 giây): ai chưa xong thì KEEP thẻ cũ và được bốc ngẫu nhiên phần thiếu, phát `TurnTimeout`. `turn_seconds <= 0` thì chọn thẻ cũng không giới hạn | Tránh một người bỏ máy làm kẹt cả bàn |
 | Bắt đầu vòng | Chờ mọi người sống chọn xong; người đi đầu ngẫu nhiên mỗi vòng; chiều lượt đặt lại kim đồng hồ; `last_played_card` và `forced_next` xóa | Ghost không chọn thẻ |
 | Pha thẻ | Chỉ trước lần bấm đầu của lượt; tối đa `max_cards_per_turn` | Lệnh sai: `card_phase_over`, `card_limit`, `silenced`... |
 | Số lần bấm | 1, hoặc 2 nếu người đó có Double Turn lúc lượt bắt đầu. Đủ số lần thì lượt tự kết thúc (không cần lệnh `end_turn`) | Mìn ở lần bấm đầu kết thúc vòng, không bấm lần hai |
@@ -41,9 +42,10 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Chọn người kế | `forced_next` (Reset) nếu người đó còn sống; nếu không thì người sống kế theo chiều hiện tại. `forced_next` luôn bị xóa sau khi dùng | |
 | Người bị loại giữa lượt | Đang có lượt: lượt kết thúc ngay, không bấm, Sabotage hủy. Người khác bị loại: lượt hiện tại không đổi | Ví dụ: Gunman, Trap giết người |
 | Hết trận | Còn ≤ 1 người sống thì phát `MatchEnded` ngay (kể cả giữa vòng). Hòa (0 người) về lý thuyết không xảy ra vì mỗi hành động chỉ loại một người; `winner = -1` nếu gặp | GS 2.3 luật hòa chưa dùng tới |
-| Hết giờ lượt | `timeout_policy = random_press`: tự bấm ngẫu nhiên cho đủ số lần (có thể dính mìn). `lose_life`: mất 1 mạng rồi qua lượt, không bấm. `turn_seconds <= 0`: không giới hạn | Phát `TurnTimeout` |
+| Hết giờ lượt | `timeout_policy = random_press`: tự bấm ngẫu nhiên cho đủ số lần (có thể dính mìn). `lose_life`: mất 1 mạng rồi qua lượt, không bấm. `turn_seconds <= 0`: không giới hạn. Máy có `time_limit_s` (Wire 20 giây) thì lấy số nhỏ hơn | Phát `TurnTimeout` |
 | Event Infant | Gắn `infant_attack`; trong lúc chờ, mọi lệnh bấm/dùng thẻ bị chặn (`infant_pending`) và đồng hồ lượt dừng. Lệnh `infant_response {in_time}` hoặc quá `event.infant_seconds` (mặc định 3 giây) thì phân định sống/chết | `balance.json` mục `event` |
-| Người chết | Mọi lệnh bị từ chối `dead`, trừ `ghost_whisper` | Ghost chỉ thì thầm (T-401) |
+| Người chết | Mọi lệnh bị từ chối `dead`, trừ `ghost_whisper`, `ghost_bet`, `gesture` | T-401 |
+| Ghost cược | Lệnh `ghost_bet {target}` vào người còn sống; đổi được, mỗi lần cách nhau `ghost.bet_cooldown_seconds` | Chỉ thống kê. Lỗi: `not_ghost`, `bad_bet_target`, `bet_cooldown` |
 | Ghost thì thầm | Lệnh `ghost_whisper` trong lúc TURN; mỗi vòng `ghost.whispers_per_round` lần (mặc định 1), phát `GhostWhisper {player, target}` công khai | Chỉ hiệu ứng thẩm mỹ lên người đang giữ lượt, không đổi mìn/thẻ/kết quả. Lỗi: `not_ghost`, `no_whispers_left`, `wrong_phase` |
 
 ## Máy Jaw (T-102)

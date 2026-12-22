@@ -42,7 +42,9 @@ const ERROR_KEYS: Dictionary = {
 	"not_ghost": "ERR_NOT_GHOST",
 	"gesture_cooldown": "ERR_GESTURE_COOLDOWN",
 	"bad_gesture": "ERR_BAD_GESTURE",
+	"bet_cooldown": "ERR_GESTURE_COOLDOWN",
 	"no_whispers_left": "ERR_NO_WHISPERS_LEFT",
+	"bad_bet_target": "ERR_BAD_BET_TARGET",
 	"not_enough_players": "ERR_NOT_ENOUGH_PLAYERS",
 	"bad_code": "ERR_BAD_CODE",
 	"full": "ERR_FULL",
@@ -140,6 +142,10 @@ static func format(e: GameEvent, ctx: Dictionary) -> String:
 			return t("MSG_WIRE_DONE") % who
 		GameEvent.GHOST_WHISPER:
 			return t("MSG_GHOST_WHISPER") % [who, _name(ctx, Ser.get_int(d, "target", -1))]
+		GameEvent.GHOST_BET:
+			return t("MSG_GHOST_BET") % [who, _name(ctx, Ser.get_int(d, "target", -1))]
+		GameEvent.BET_RESULT:
+			return t("MSG_BET_WON" if Ser.get_bool(d, "won") else "MSG_BET_LOST") % [who, _name(ctx, Ser.get_int(d, "target", -1))]
 		GameEvent.PLAYER_ELIMINATED:
 			return t("MSG_ELIMINATED") % [who, reason_name(Ser.get_string(d, "reason"))]
 		GameEvent.ROUND_ENDED:

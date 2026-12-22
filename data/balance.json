@@ -3,12 +3,12 @@
   "lives": 3,
   "hands": 2,
   "turn_seconds": 30,
+  "draft_seconds": 45,
   "traps_enabled": true,
   "events_enabled": true,
   "timeout_policy": "random_press",
   "hand_target": 3,
   "offered_cards": 5,
-  "max_hand": 6,
   "max_cards_per_turn": 2,
   "difficulty": { "relaxed": 0.8, "normal": 1.0, "hard": 1.2, "extreme": 1.5 },
   "difficulty_level": "normal",
@@ -27,7 +27,7 @@
     ]
   },
   "event": { "infant_seconds": 3.0 },
-  "ghost": { "whispers_per_round": 1 },
+  "ghost": { "whispers_per_round": 1, "bet_cooldown_seconds": 1.0 },
   "gesture": { "cooldown_seconds": 1.0 },
   "result": { "return_to_lobby_s": 9 }
 }

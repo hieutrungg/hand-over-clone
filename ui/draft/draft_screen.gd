@@ -104,6 +104,11 @@ func show_waiting() -> void:
 	_confirm.visible = false
 
 
+## Giây còn lại trước khi máy tự chọn; <= 0 thì ẩn (không giới hạn).
+func set_timer(seconds: float) -> void:
+	_sub.text = EventText.t("UI_DRAFT_TIMER") % ceili(seconds) if seconds > 0.0 else ""
+
+
 func selected_indices() -> Array[int]:
 	var result: Array[int] = []
 	for i: int in _toggles.size():

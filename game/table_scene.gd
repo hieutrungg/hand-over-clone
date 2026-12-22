@@ -54,6 +54,8 @@ var _avatar_ids: String = ""
 var _bot_timer: float = 0.0
 var _draft_key: String = ""
 var _result_shown: bool = false
+## Thống kê cuối trận suy ra từ sự kiện công khai nên mọi máy giống nhau: id -> {cards, lost}.
+var _stats: Dictionary = {}
 var _shot_path: String = ""
 var _shot_steps: int = 0
 var _auto_serial: int = -1
@@ -249,6 +251,7 @@ func _build_ui() -> void:
 	layer.add_child(pause_menu)
 	result = ResultScreen.new()
 	result.play_again.connect(_on_play_again)
+	result.countdown_finished.connect(_on_result_countdown)
 	layer.add_child(result)
 
 
@@ -317,6 +320,7 @@ func _reset_views() -> void:
 	result.hide_result()
 	draft.hide_all()
 	_result_shown = false
+	_stats.clear()
 	_draft_key = ""
 	_avatar_ids = ""
 	_bot_timer = 0.0
@@ -473,6 +477,8 @@ func _update_timer() -> void:
 	if view == null:
 		return
 	var seconds: float = 0.0
+	if view.phase == RuleEngine.Phase.DRAFT:
+		draft.set_timer(remote_client.timer_left() if is_remote() else view.turn_timer)
 	if view.is_my_turn() and view.infant_target < 0 and view.turn_seconds > 0.0:
 		seconds = remote_client.timer_left() if is_remote() else view.turn_timer
 	hud.set_timer(seconds, view.presses_done, view.presses_required, view.machine_id() == "box")
@@ -481,9 +487,10 @@ func _update_timer() -> void:
 func _show_result(view: GameView) -> void:
 	_result_shown = true
 	var winner_name: String = view.player_name(view.winner_id) if view.winner_id >= 0 else "?"
-	result.show_result(winner_name, view.winner_id == view.my_id, view.round_index)
+	result.show_result(winner_name, view.winner_id == view.my_id, view.round_index, _stats_text(view))
 	if is_remote():
 		result.set_action_text(EventText.t("UI_REMATCH") if remote_client.is_host else EventText.t("UI_LEAVE"))
+		result.start_countdown(_return_to_lobby_seconds())
 	if auto_remote or auto_human != null:
 		print("MATCH_OVER winner=%d rounds=%d me=%d" % [view.winner_id, view.round_index, view.my_id])
 		if auto_remote:
@@ -602,6 +609,45 @@ func _toggle_language() -> void:
 	_refresh()
 
 
+func _stats_text(view: GameView) -> String:
+	var lines: PackedStringArray = PackedStringArray()
+	for p: Dictionary in view.players:
+		var row: Dictionary = Ser.get_dict(_stats, str(Ser.get_int(p, "id", -1)))
+		lines.append(EventText.t("UI_STAT_LINE") % [Ser.get_string(p, "name"), Ser.get_int(row, "cards"), Ser.get_int(row, "lost")])
+	if view.my_bet >= 0:
+		var won: bool = view.my_bet == view.winner_id
+		lines.append(EventText.t("UI_BET_WON" if won else "UI_BET_LOST") % view.player_name(view.my_bet))
+	return "\n".join(lines)
+
+
+## Mỗi lần bấm B cược người còn sống kế tiếp (vòng tròn), bỏ qua chính mình; -1 nếu không còn ai.
+func _next_bet_target(view: GameView) -> int:
+	var options: Array[int] = []
+	for p: Dictionary in view.players:
+		if Ser.get_bool(p, "alive") and Ser.get_int(p, "id", -1) != view.my_id:
+			options.append(Ser.get_int(p, "id", -1))
+	if options.is_empty():
+		return -1
+	var at: int = options.find(view.my_bet)
+	return options[(at + 1) % options.size()]
+
+
+func _count_stat(player: int, key: String, amount: int = 1) -> void:
+	var row: Dictionary = Ser.get_dict(_stats, str(player))
+	row[key] = Ser.get_int(row, key) + amount
+	_stats[str(player)] = row
+
+
+func _return_to_lobby_seconds() -> float:
+	return Ser.get_float(Ser.get_dict(_balance, "result"), "return_to_lobby_s", 9.0)
+
+
+## Hết đếm ngược: chỉ host kéo cả bàn về phòng chờ; máy khách đợi tin back_to_lobby.
+func _on_result_countdown() -> void:
+	if is_remote() and remote_client.is_host and not remote_client.is_closed:
+		_on_play_again()
+
+
 func _on_play_again() -> void:
 	if is_remote():
 		if remote_client.is_host and not remote_client.is_closed:
@@ -662,6 +708,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_submit({"type": "gesture", "gesture": key.keycode - KEY_1 + 1})
 		elif key.keycode == KEY_W and view != null and view.is_ghost():
 			_submit({"type": "ghost_whisper"})
+		elif key.keycode == KEY_B and view != null and view.is_ghost():
+			var target: int = _next_bet_target(view)
+			if target >= 0:
+				_submit({"type": "ghost_bet", "target": target})
 		elif key.keycode == KEY_L:
 			_toggle_language()
 			GameSettings.save()
@@ -737,6 +787,8 @@ func _play_effects(events: Array[GameEvent]) -> void:
 		if not e.is_public():
 			continue
 		match e.type:
+			GameEvent.CARD_USED:
+				_count_stat(Ser.get_int(e.data, "player", -1), "cards")
 			GameEvent.GESTURE:
 				_show_gesture(e)
 			GameEvent.CRANK:
@@ -759,10 +811,12 @@ func _play_effects(events: Array[GameEvent]) -> void:
 					jaw_view.snap()
 					_shake = maxf(_shake, 0.12)
 			GameEvent.LIFE_LOST:
+				_count_stat(Ser.get_int(e.data, "player", -1), "lost", Ser.get_int(e.data, "amount", 1))
 				_on_life_lost(e)
 			GameEvent.TRAP_TRIGGERED:
 				_blackout()
 			GameEvent.PLAYER_ELIMINATED:
+				_count_stat(Ser.get_int(e.data, "player", -1), "lost", Ser.get_int(e.data, "lives_lost"))
 				_flash_screen(Color(0.5, 0.0, 0.0, 0.5), 0.9)
 
 
