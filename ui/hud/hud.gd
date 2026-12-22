@@ -44,7 +44,7 @@ func _build() -> void:
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
 	_log.fit_content = false
-	_log.custom_minimum_size = Vector2(430, 160)
+	_log.custom_minimum_size = Vector2(380, 160)
 	_log.add_theme_font_size_override("normal_font_size", 15)
 	_log.add_theme_font_size_override("bold_font_size", 15)
 	var log_panel: PanelContainer = _panel(_log)

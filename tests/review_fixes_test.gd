@@ -10,6 +10,7 @@ func _ready() -> void:
 	_balance = load_json("res://data/balance.json")
 	_registry = CardRegistry.load_file("res://data/cards.json")
 	_test_draft_timeout()
+	_test_elimination_reason()
 	_test_draft_keep_timeout()
 	_test_wire_limit()
 	_test_solo_cooldown()
@@ -166,3 +167,25 @@ func _test_lobby_fits() -> void:
 	var column: Control = lobby._leave.get_parent() as Control
 	check(column.size.y <= 648.0, "phòng chờ 5 người vừa cửa sổ 648px (%.0f)" % column.size.y)
 	lobby.queue_free()
+
+
+## Chỉ Jaw có mìn: máy khác loại người chơi thì nhật ký phải ghi "hết mạng".
+func _test_elimination_reason() -> void:
+	var settings: Dictionary = _balance.duplicate(true)
+	settings["machine"] = "box"
+	var session: LocalSession = LocalSession.create(settings, "You", 3, 7, _registry)
+	var human: BotBrain = BotBrain.new(BotBrain.BASIC, 3)
+	var reasons: Array[String] = []
+	var events: Array[GameEvent] = session.start()
+	for step: int in 4000:
+		for e: GameEvent in events:
+			if e.type == GameEvent.PLAYER_ELIMINATED:
+				reasons.append(Ser.get_string(e.data, "reason"))
+		if session.is_over():
+			break
+		events = session.tick(0.8)
+		if session.human_must_act():
+			events.append_array(session.submit(human.command_for(session.engine, session.human_id)))
+		else:
+			events.append_array(session.step_bot())
+	check(reasons.has("lives") and not reasons.has("mine"), "Box: không ai bị loại vì mìn (%s)" % str(reasons))

@@ -16,10 +16,12 @@ const HAND_REST_Y: float = 0.94
 const HAND_REST_Z: float = 0.1
 ## Tay của mình duỗi xa hơn để thấy cả cánh tay.
 const MY_HAND_REST_Z: float = -0.1
-## Theo thứ tự `_hands`: tay 0 ở -X của avatar là tay trái mô hình (mô hình quay 180 độ).
+## Hạ vai của mình để cánh tay nằm dọc mặt bàn thay vì chĩa vào camera.
+const MY_SHOULDER_DROP: float = 0.2
 ## Cử chỉ số 5, meme "6-7": hai tay ngửa nhấp nhô luân phiên.
 const SIX_SEVEN: int = 5
 const SIX_SEVEN_SPEED: float = 9.0
+## Theo thứ tự `_hands`: tay 0 ở -X của avatar là tay trái mô hình (mô hình quay 180 độ).
 const SIDES: Array[String] = ["l", "r"]
 const ARM_BONES: Array[String] = ["lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"]
 const GHOST_TRANSPARENCY: float = 0.72
@@ -41,6 +43,7 @@ var _head_material: StandardMaterial3D
 var _hand_materials: Array[StandardMaterial3D] = []
 var _base_color: Color = Color.WHITE
 var _model: Node3D = null
+var _sit_y: float = SIT_POSITION.y
 var _breath: float = 0.0
 var _active: bool = false
 
@@ -112,7 +115,9 @@ func _attach_character(variant: int, show_body: bool) -> void:
 		return
 	_body.visible = false
 	_head.visible = false
-	model.position = SIT_POSITION
+	if not show_body:
+		_sit_y -= MY_SHOULDER_DROP
+	model.position = Vector3(SIT_POSITION.x, _sit_y, SIT_POSITION.z)
 	model.scale = Vector3(1.15, 1.15, 1.15)
 	model.rotation.y = PI
 	add_child(model)
@@ -136,7 +141,7 @@ func _process(delta: float) -> void:
 		return
 	_breath += delta
 	var amount: float = 0.022 if _active else 0.012
-	_model.position.y = SIT_POSITION.y + amount * sin(_breath * 1.7)
+	_model.position.y = _sit_y + amount * sin(_breath * 1.7)
 	_model.rotation.z = 0.015 * sin(_breath * 0.9)
 	if _six_seven >= 0.0:
 		_six_seven += delta
@@ -238,10 +243,10 @@ func _build_sleeve(side: String) -> void:
 		var sleeve: MeshInstance3D = MeshInstance3D.new()
 		var capsule: CapsuleMesh = CapsuleMesh.new()
 		capsule.radius = 0.062
-		capsule.height = 0.36 if bone_name.begins_with("upper") else 0.24
+		capsule.height = 0.36 if bone_name.begins_with("upper") else 0.16
 		sleeve.mesh = capsule
 		sleeve.material_override = _material(_base_color.darkened(0.55))
-		sleeve.position = Vector3(0, 0.125 if bone_name.begins_with("upper") else 0.06, 0)
+		sleeve.position = Vector3(0, 0.125 if bone_name.begins_with("upper") else 0.03, 0)
 		_on_bone(bone_name).add_child(sleeve)
 
 

@@ -568,7 +568,7 @@ func _resolve_press(player: PlayerState, result: TurnResult, events: Array[GameE
 			CardEffects.remove_statuses(player, [CardEffects.RESCUE])
 			events.append(GameEvent.make(GameEvent.RESCUE_USED, {"player": player.id}))
 		else:
-			_lose_life(player, result.damage, "mine", events)
+			_lose_life(player, result.damage, "mine" if machine is JawMachine else "lives", events)
 	elif result.safe and CardEffects.has_status(player, CardEffects.TRAP):
 		var chance: float = Ser.get_float(_status_entry(player, CardEffects.TRAP), "lose_hand_chance", 0.2)
 		if rng.chance(chance):
