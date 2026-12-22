@@ -101,6 +101,12 @@ func _test_avatar() -> void:
 	var avatar: Avatar = Avatar.new()
 	add_child(avatar)
 	avatar.build("X", Color.RED, true, 0)
+	var skeleton: Skeleton3D = avatar._find_skeleton(avatar._model)
+	var joints: Array[Vector3] = []
+	for bone: String in ["thigh_l", "calf_l", "foot_l"]:
+		joints.append(avatar.to_local(skeleton.to_global(skeleton.get_bone_global_pose(skeleton.find_bone(bone)).origin)))
+	check(joints[1].z < joints[0].z - 0.3 and absf(joints[1].y - joints[0].y) < 0.1, "ngồi: đùi đưa ngang về phía bàn")
+	check(joints[2].y < joints[1].y - 0.3 and joints[2].y > 0.0, "ngồi: cẳng chân thả xuống, không chìm sàn (%s)" % str(joints))
 	for lost: int in [1, 2]:
 		avatar.play_hand_loss(2 - lost)
 		avatar.apply_state("X", lost, true, false)
@@ -111,6 +117,15 @@ func _test_avatar() -> void:
 				peak[i] = maxf(peak[i], avatar._hands[i].position.y - Avatar.HAND_REST_Y)
 			await get_tree().process_frame
 		check(peak[lost - 1] > 0.1 and peak[2 - lost] < 0.01, "lần mất %d: tay giật đúng là tay bị băng %s" % [lost, str(peak)])
+	var rig: Skeleton3D = avatar._skeleton
+	check(rig.get_bone_pose_scale(rig.find_bone("hand_l")).x < 0.01 and avatar._stumps[0].visible, "mất tay: bàn tay biến mất, hiện băng gạc")
+	avatar.apply_state("X", 0, true, false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(rig.get_bone_pose_scale(rig.find_bone("hand_l")).x > 0.9 and not avatar._stumps[0].visible, "hồi mạng: bàn tay trở lại")
+	for i: int in 2:
+		var wrist: Vector3 = rig.to_global(rig.get_bone_global_pose(rig.find_bone("hand_" + Avatar.SIDES[i])).origin)
+		check(wrist.distance_to(avatar._hands[i].global_position) < 0.03, "cổ tay %d chạm mốc trên bàn (%.3f)" % [i, wrist.distance_to(avatar._hands[i].global_position)])
 	avatar.show_gesture("1")
 	await get_tree().create_timer(0.3).timeout
 	avatar.show_gesture("2")

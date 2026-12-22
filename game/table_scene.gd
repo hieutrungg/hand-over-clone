@@ -14,7 +14,12 @@ const SEAT_COLORS: Array[Color] = [
 	Color(0.8, 0.3, 0.3), Color(0.3, 0.55, 0.85), Color(0.35, 0.75, 0.4),
 	Color(0.85, 0.7, 0.25), Color(0.7, 0.4, 0.8),
 ]
-const SEAT_RADIUS: float = 3.7
+## Ghế sát mép bàn (bán kính bàn 2,45) để tay thật với tới mặt bàn.
+const SEAT_RADIUS: float = 2.25
+## Ghế của mình chỉ có hai tay: phóng to và đưa sát máy hơn cho camera thấy rõ.
+const MY_SEAT_RADIUS: float = 1.95
+const SEAT_SCALE: float = 0.85
+const MY_SEAT_SCALE: float = 1.5
 const LAMP_BASE: float = 2.2
 const WIRE_SEND_INTERVAL: float = 0.04
 const CAMERA_POS: Vector3 = Vector3(0, 3.2, 5.8)
@@ -201,11 +206,11 @@ func _build_world() -> void:
 
 ## Hai đèn lồng đặt trên bàn (mô hình CC0); thiếu file thì bỏ qua.
 func _add_lanterns() -> void:
-	for x: float in [-1.9, 1.9]:
+	for x: float in [-1.75, 1.75]:
 		var lantern: Node3D = Props.load_model(Props.LANTERN)
 		if lantern == null:
 			return
-		lantern.position = Vector3(x, 0.76, -0.9)
+		lantern.position = Vector3(x, 0.76, -0.5)
 		lantern.scale = Vector3(3.0, 3.0, 3.0)
 		add_child(lantern)
 
@@ -267,14 +272,17 @@ func _build_avatars(view: GameView) -> void:
 	for p: Dictionary in view.players:
 		var seat: int = Ser.get_int(p, "seat")
 		var angle: float = TAU * float(posmod(seat - my_seat, count)) / float(count)
-		var pos: Vector3 = Vector3(-sin(angle) * SEAT_RADIUS, 0, cos(angle) * SEAT_RADIUS)
+		var id: int = Ser.get_int(p, "id", -1)
+		var mine: bool = id == view.my_id
+		var radius: float = MY_SEAT_RADIUS if mine else SEAT_RADIUS
+		var size: float = MY_SEAT_SCALE if mine else SEAT_SCALE
+		var pos: Vector3 = Vector3(-sin(angle) * radius, Avatar.HAND_REST_Y * (SEAT_SCALE - size), cos(angle) * radius)
 		var avatar: Avatar = Avatar.new()
 		avatar.position = pos
-		avatar.scale = Vector3(0.85, 0.85, 0.85)
+		avatar.scale = Vector3.ONE * size
 		avatar.rotation.y = atan2(pos.x, pos.z)
 		add_child(avatar)
-		var id: int = Ser.get_int(p, "id", -1)
-		avatar.build(Ser.get_string(p, "name"), SEAT_COLORS[seat % SEAT_COLORS.size()], id != view.my_id, seat)
+		avatar.build(Ser.get_string(p, "name"), SEAT_COLORS[seat % SEAT_COLORS.size()], not mine, seat)
 		_avatars[id] = avatar
 
 

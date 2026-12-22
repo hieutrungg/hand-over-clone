@@ -5,14 +5,29 @@ extends Node3D
 const SKIN: Color = Color(0.86, 0.72, 0.6)
 const BANDAGE: Color = Color(0.92, 0.9, 0.82)
 const BLOOD: Color = Color(0.62, 0.08, 0.08)
-const ARM_DROP: float = 1.2
-const ELBOW_BEND: float = 0.9
-const HAND_REST_Y: float = 0.76
+## Tư thế ngồi: đùi đưa ngang về phía bàn, cẳng chân thả xuống trước mép ghế.
+const SIT_POSITION: Vector3 = Vector3(0, -0.43, 0.6)
+const HIP_BEND: float = 1.5
+const KNEE_BEND: float = 1.5
+const LEAN: float = 0.3
+## Cổ tay đặt trên mặt bàn (bàn cao 0,76 m, avatar thu nhỏ 0,85).
+const HAND_REST_X: float = 0.24
+const HAND_REST_Y: float = 0.94
+const HAND_REST_Z: float = 0.1
+## Tay của mình duỗi xa hơn để thấy cả cánh tay.
+const MY_HAND_REST_Z: float = -0.1
+## Theo thứ tự `_hands`: tay 0 ở -X của avatar là tay trái mô hình (mô hình quay 180 độ).
+const SIDES: Array[String] = ["l", "r"]
+const ARM_BONES: Array[String] = ["lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"]
 const GHOST_TRANSPARENCY: float = 0.72
 
 var _body: MeshInstance3D
 var _head: MeshInstance3D
+## Vị trí cổ tay. Có mô hình thì đây chỉ là mốc vô hình, tay thật bám theo (`_reach`); thiếu mô hình thì là khối hộp.
 var _hands: Array[MeshInstance3D] = []
+var _skeleton: Skeleton3D = null
+var _stumps: Array[Node3D] = []
+var _lost: Array[bool] = [false, false]
 var _label: Label3D
 var _gesture_label: Label3D = null
 var _gesture_serial: int = 0
@@ -50,17 +65,17 @@ func build(p_name: String, color: Color, show_body: bool, variant: int = 0) -> v
 	_head.position = Vector3(0, 1.95, 0.45)
 	_head.visible = show_body
 	add_child(_head)
-	if show_body:
-		_attach_character(variant)
+	_attach_character(variant, show_body)
 
 	for side: int in [-1, 1]:
 		var hand: MeshInstance3D = MeshInstance3D.new()
 		var box: BoxMesh = BoxMesh.new()
 		box.size = Vector3(0.22, 0.1, 0.3)
-		hand.mesh = box
+		if _model == null:
+			hand.mesh = box
 		var material: StandardMaterial3D = _material(SKIN)
 		hand.material_override = material
-		hand.position = Vector3(0.32 * float(side), HAND_REST_Y, -0.55)
+		hand.position = Vector3(HAND_REST_X * float(side), HAND_REST_Y, HAND_REST_Z if show_body else MY_HAND_REST_Z)
 		add_child(hand)
 		_hands.append(hand)
 		_hand_materials.append(material)
@@ -85,21 +100,29 @@ func build(p_name: String, color: Color, show_body: bool, variant: int = 0) -> v
 
 
 ## Thay thân và đầu khối bằng mô hình người (CC0, Quaternius); thiếu file thì giữ khối cơ bản.
-func _attach_character(variant: int) -> void:
+## Ghế của mình (`show_body` = false) chỉ giữ cẳng tay và bàn tay.
+func _attach_character(variant: int, show_body: bool) -> void:
 	var model: Node3D = Props.load_model(Props.CHARACTERS[posmod(variant, Props.CHARACTERS.size())])
 	if model == null:
 		return
 	_body.visible = false
 	_head.visible = false
-	model.position = Vector3(0, -0.3, 0.45)
+	model.position = SIT_POSITION
 	model.scale = Vector3(1.15, 1.15, 1.15)
 	model.rotation.y = PI
 	add_child(model)
 	_model = model
 	_breath = float(get_instance_id() % 628) / 100.0
-	var skeleton: Skeleton3D = _find_skeleton(model)
-	if skeleton != null:
-		_lower_arms(skeleton)
+	_skeleton = _find_skeleton(model)
+	if _skeleton == null:
+		return
+	_sit(_skeleton)
+	for side: String in SIDES:
+		_stumps.append(_build_stump(side))
+	if not show_body:
+		_keep_arms_only()
+		for side: String in SIDES:
+			_build_sleeve(side)
 
 
 ## Thở nhẹ và đung đưa; người đang đến lượt nhấp nhô rõ hơn một chút.
@@ -108,8 +131,10 @@ func _process(delta: float) -> void:
 		return
 	_breath += delta
 	var amount: float = 0.022 if _active else 0.012
-	_model.position.y = -0.3 + amount * sin(_breath * 1.7)
+	_model.position.y = SIT_POSITION.y + amount * sin(_breath * 1.7)
 	_model.rotation.z = 0.015 * sin(_breath * 0.9)
+	for i: int in _hands.size():
+		_reach(i)
 	if _label != null and _active:
 		_label.scale = Vector3.ONE * (1.0 + 0.04 * sin(_breath * 5.0))
 	elif _label != null:
@@ -127,16 +152,121 @@ func _find_skeleton(node: Node) -> Skeleton3D:
 	return null
 
 
-## Mô hình dựng tư thế chữ T; hạ hai cánh tay xuống và gập khuỷu về phía bàn.
-func _lower_arms(skeleton: Skeleton3D) -> void:
+## Mô hình dựng tư thế đứng; gập hông và gối để ngồi lên ghế.
+func _sit(skeleton: Skeleton3D) -> void:
 	for side: String in ["l", "r"]:
-		var sign: float = 1.0 if side == "l" else -1.0
-		var upper: int = skeleton.find_bone("upperarm_" + side)
-		var lower: int = skeleton.find_bone("lowerarm_" + side)
-		if upper >= 0:
-			skeleton.set_bone_pose_rotation(upper, skeleton.get_bone_rest(upper).basis.get_rotation_quaternion() * Quaternion(Vector3(0, 0, 1), -sign * ARM_DROP))
-		if lower >= 0:
-			skeleton.set_bone_pose_rotation(lower, skeleton.get_bone_rest(lower).basis.get_rotation_quaternion() * Quaternion(Vector3(1, 0, 0), ELBOW_BEND))
+		_bend(skeleton, "thigh_" + side, -HIP_BEND)
+		_bend(skeleton, "calf_" + side, KNEE_BEND)
+	_bend(skeleton, "spine_01", LEAN)
+	_bend(skeleton, "neck_01", -LEAN * 0.6)
+
+
+func _bend(skeleton: Skeleton3D, bone_name: String, angle: float) -> void:
+	var bone: int = skeleton.find_bone(bone_name)
+	if bone >= 0:
+		skeleton.set_bone_pose_rotation(bone, skeleton.get_bone_rest(bone).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, angle))
+
+
+## Đưa cổ tay thật tới mốc `_hands[i]`: tính khuỷu từ độ dài hai đoạn tay, bàn tay úp và hướng vào bàn.
+func _reach(i: int) -> void:
+	if _skeleton == null or not is_inside_tree():
+		return
+	var side: String = SIDES[i]
+	var out: float = 1.0 if side == "l" else -1.0
+	var upper: int = _skeleton.find_bone("upperarm_" + side)
+	var lower: int = _skeleton.find_bone("lowerarm_" + side)
+	var hand: int = _skeleton.find_bone("hand_" + side)
+	if upper < 0 or lower < 0 or hand < 0:
+		return
+	var shoulder: Vector3 = _skeleton.get_bone_global_pose(upper).origin
+	var upper_length: float = _skeleton.get_bone_rest(lower).origin.length()
+	var lower_length: float = _skeleton.get_bone_rest(hand).origin.length()
+	var to_target: Vector3 = _skeleton.to_local(_hands[i].global_position) - shoulder
+	var distance: float = clampf(to_target.length(), absf(upper_length - lower_length) + 0.01, upper_length + lower_length - 0.005)
+	var forward: Vector3 = to_target.normalized()
+	var along: float = (upper_length * upper_length - lower_length * lower_length + distance * distance) / (2.0 * distance)
+	var pole: Vector3 = Vector3(out, -0.6, -0.2).slide(forward).normalized()
+	var elbow: Vector3 = shoulder + forward * along + pole * sqrt(maxf(upper_length * upper_length - along * along, 0.0))
+	var wrist: Vector3 = shoulder + forward * distance
+	_aim(upper, shoulder, elbow)
+	_aim(lower, elbow, wrist)
+	var fingers: Vector3 = Vector3(-0.15 * out, 0.0, 1.0).normalized()
+	var palm: Vector3 = Vector3(0.0, -out, 0.0)
+	_skeleton.set_bone_global_pose(hand, Transform3D(Basis(palm, fingers, palm.cross(fingers)), wrist))
+	_skeleton.set_bone_pose_scale(hand, Vector3.ONE * (0.001 if _lost[i] else 1.0))
+
+
+## Đặt gốc xương ở `from` và xoay trục Y (dọc xương) về phía `to`.
+func _aim(bone: int, from: Vector3, to: Vector3) -> void:
+	var rest: Basis = _skeleton.get_bone_global_rest(bone).basis.orthonormalized()
+	var turn: Quaternion = Quaternion(rest.y, (to - from).normalized())
+	_skeleton.set_bone_global_pose(bone, Transform3D(Basis(turn) * rest, from))
+
+
+func _on_bone(bone_name: String) -> BoneAttachment3D:
+	var attachment: BoneAttachment3D = BoneAttachment3D.new()
+	attachment.bone_name = bone_name
+	_skeleton.add_child(attachment)
+	return attachment
+
+
+## Mỏm cụt: băng quấn cuối cẳng tay, đầu băng thấm máu. Chỉ hiện khi mất tay đó.
+func _build_stump(side: String) -> Node3D:
+	var stump: BoneAttachment3D = _on_bone("lowerarm_" + side)
+	var length: float = _skeleton.get_bone_rest(_skeleton.find_bone("hand_" + side)).origin.length()
+	MachineParts.cyl(stump, 0.044, 0.13, Vector3(0, length - 0.05, 0), _material(BANDAGE), 0.04, 16)
+	MachineParts.sphere(stump, 0.04, Vector3(0, length + 0.01, 0), _material(BLOOD))
+	stump.visible = false
+	return stump
+
+
+## Tay áo che chỗ cắt ở khuỷu khi chỉ vẽ cẳng tay.
+func _build_sleeve(side: String) -> void:
+	for bone_name: String in ["upperarm_" + side, "lowerarm_" + side]:
+		var sleeve: MeshInstance3D = MeshInstance3D.new()
+		var capsule: CapsuleMesh = CapsuleMesh.new()
+		capsule.radius = 0.062
+		capsule.height = 0.36 if bone_name.begins_with("upper") else 0.24
+		sleeve.mesh = capsule
+		sleeve.material_override = _material(_base_color.darkened(0.55))
+		sleeve.position = Vector3(0, 0.125 if bone_name.begins_with("upper") else 0.06, 0)
+		_on_bone(bone_name).add_child(sleeve)
+
+
+## Bỏ mọi tam giác không thuộc cẳng tay/bàn tay, giữ nguyên xương và vật liệu.
+func _keep_arms_only() -> void:
+	for node: Node in _model.find_children("*", "MeshInstance3D", true, true):
+		var part: MeshInstance3D = node as MeshInstance3D
+		if part == null or part.skin == null:
+			continue
+		var is_arm: Array[bool] = []
+		for b: int in part.skin.get_bind_count():
+			is_arm.append(ARM_BONES.has(String(part.skin.get_bind_name(b)).get_slice("_", 0)))
+		var arms: ArrayMesh = ArrayMesh.new()
+		for surface: int in part.mesh.get_surface_count():
+			var arrays: Array = part.mesh.surface_get_arrays(surface)
+			var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var per_vertex: int = bones.size() / vertices.size()
+			var keep: PackedByteArray = PackedByteArray()
+			for v: int in vertices.size():
+				var weight: float = 0.0
+				for k: int in range(v * per_vertex, (v + 1) * per_vertex):
+					if is_arm[bones[k]]:
+						weight += weights[k]
+				keep.append(1 if weight > 0.5 else 0)
+			var kept: PackedInt32Array = PackedInt32Array()
+			for t: int in range(0, indices.size(), 3):
+				if keep[indices[t]] + keep[indices[t + 1]] + keep[indices[t + 2]] == 3:
+					kept.append_array(indices.slice(t, t + 3))
+			if kept.is_empty():
+				continue
+			arrays[Mesh.ARRAY_INDEX] = kept
+			arms.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			arms.surface_set_material(arms.get_surface_count() - 1, part.get_active_material(surface))
+		part.mesh = arms
 
 
 func _material(color: Color) -> StandardMaterial3D:
@@ -146,13 +276,16 @@ func _material(color: Color) -> StandardMaterial3D:
 	return m
 
 
-## `hands_lost`: 0, 1 hoặc 2. Tay mất = băng trắng và ngắn lại.
+## `hands_lost`: 0, 1 hoặc 2. Tay mất = bàn tay biến mất, còn mỏm cụt quấn băng.
 func apply_state(p_name: String, hands_lost: int, alive: bool, active: bool) -> void:
 	_active = active
 	_label.text = p_name if alive else "%s (%s)" % [p_name, EventText.t("HUD_GHOST")]
 	_label.modulate = Color(1, 0.95, 0.5) if active else Color(1, 1, 1, 0.85 if alive else 0.45)
 	for i: int in _hands.size():
 		var lost: bool = hands_lost > i
+		_lost[i] = lost
+		if i < _stumps.size():
+			_stumps[i].visible = lost
 		_hands[i].scale = Vector3(1, 1, 0.45) if lost else Vector3.ONE
 		_hand_materials[i].albedo_color = BANDAGE if lost else SKIN
 		_hand_materials[i].emission_enabled = lost
@@ -228,6 +361,9 @@ func show_gesture(text: String) -> void:
 		_gesture_label.modulate = Color(1, 0.85, 0.5)
 		_gesture_label.position = Vector3(0, 2.5, 0.45)
 		add_child(_gesture_label)
+	# Ghế của mình được phóng to nên chữ phải thu lại, đặt thấp để không che máy.
+	_gesture_label.position.y = 2.5 if _label.visible else 1.35
+	_gesture_label.scale = Vector3.ONE * (1.0 if _label.visible else 0.5)
 	_gesture_label.text = text
 	_gesture_label.visible = true
 	_gesture_serial += 1

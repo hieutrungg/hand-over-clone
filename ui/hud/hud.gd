@@ -72,7 +72,7 @@ func _build() -> void:
 	_prompt.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_prompt.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_prompt.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_prompt.offset_bottom = -206
+	_prompt.offset_bottom = -176
 	_prompt.custom_minimum_size = Vector2(900, 32)
 	add_child(_prompt)
 
