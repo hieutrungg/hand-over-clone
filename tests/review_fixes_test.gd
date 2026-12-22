@@ -131,6 +131,18 @@ func _test_avatar() -> void:
 	avatar.show_gesture("2")
 	await get_tree().create_timer(2.2).timeout
 	check(is_equal_approx(avatar._hands[0].position.y, Avatar.HAND_REST_Y), "cử chỉ chồng nhau xong tay về chỗ cũ")
+	avatar.show_gesture("67", true)
+	var left_up: bool = false
+	var right_up: bool = false
+	var until: int = Time.get_ticks_msec() + 900
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+		var gap: float = avatar._hands[0].position.y - avatar._hands[1].position.y
+		left_up = left_up or gap > 0.15
+		right_up = right_up or gap < -0.15
+	check(left_up and right_up, "67: hai tay nhấp nhô luân phiên")
+	await get_tree().create_timer(2.2).timeout
+	check(is_equal_approx(avatar._hands[0].position.y, Avatar.HAND_REST_Y) and is_equal_approx(avatar._hands[1].position.y, Avatar.HAND_REST_Y), "67: xong thì hai tay về bàn")
 	var meshes: Array[Node] = avatar._model.find_children("*", "MeshInstance3D", true, false)
 	avatar.apply_state("X", 2, false, false)
 	check(not meshes.is_empty() and (meshes[0] as MeshInstance3D).transparency > 0.5, "ma thì mô hình mờ đi")

@@ -17,6 +17,9 @@ const HAND_REST_Z: float = 0.1
 ## Tay của mình duỗi xa hơn để thấy cả cánh tay.
 const MY_HAND_REST_Z: float = -0.1
 ## Theo thứ tự `_hands`: tay 0 ở -X của avatar là tay trái mô hình (mô hình quay 180 độ).
+## Cử chỉ số 5, meme "6-7": hai tay ngửa nhấp nhô luân phiên.
+const SIX_SEVEN: int = 5
+const SIX_SEVEN_SPEED: float = 9.0
 const SIDES: Array[String] = ["l", "r"]
 const ARM_BONES: Array[String] = ["lowerarm", "hand", "index", "middle", "ring", "pinky", "thumb"]
 const GHOST_TRANSPARENCY: float = 0.72
@@ -31,6 +34,8 @@ var _lost: Array[bool] = [false, false]
 var _label: Label3D
 var _gesture_label: Label3D = null
 var _gesture_serial: int = 0
+## Giây đã làm cử chỉ 67; âm = không làm.
+var _six_seven: float = -1.0
 var _body_material: StandardMaterial3D
 var _head_material: StandardMaterial3D
 var _hand_materials: Array[StandardMaterial3D] = []
@@ -133,6 +138,12 @@ func _process(delta: float) -> void:
 	var amount: float = 0.022 if _active else 0.012
 	_model.position.y = SIT_POSITION.y + amount * sin(_breath * 1.7)
 	_model.rotation.z = 0.015 * sin(_breath * 0.9)
+	if _six_seven >= 0.0:
+		_six_seven += delta
+		var swing: float = sin(_six_seven * SIX_SEVEN_SPEED)
+		_gesture_label.text = "6" if swing >= 0.0 else "7"
+		for i: int in _hands.size():
+			_hands[i].position.y = HAND_REST_Y + 0.28 + 0.14 * (swing if i == 0 else -swing)
 	for i: int in _hands.size():
 		_reach(i)
 	if _label != null and _active:
@@ -189,18 +200,19 @@ func _reach(i: int) -> void:
 	var elbow: Vector3 = shoulder + forward * along + pole * sqrt(maxf(upper_length * upper_length - along * along, 0.0))
 	var wrist: Vector3 = shoulder + forward * distance
 	_aim(upper, shoulder, elbow)
-	_aim(lower, elbow, wrist)
+	# Bàn tay ngửa thì cẳng tay xoay theo một nửa, nếu không cổ tay bị thắt lại.
+	_aim(lower, elbow, wrist, 0.0 if _six_seven < 0.0 else out * PI * 0.5)
 	var fingers: Vector3 = Vector3(-0.15 * out, 0.0, 1.0).normalized()
-	var palm: Vector3 = Vector3(0.0, -out, 0.0)
+	var palm: Vector3 = Vector3(0.0, -out if _six_seven < 0.0 else out, 0.0)
 	_skeleton.set_bone_global_pose(hand, Transform3D(Basis(palm, fingers, palm.cross(fingers)), wrist))
 	_skeleton.set_bone_pose_scale(hand, Vector3.ONE * (0.001 if _lost[i] else 1.0))
 
 
 ## Đặt gốc xương ở `from` và xoay trục Y (dọc xương) về phía `to`.
-func _aim(bone: int, from: Vector3, to: Vector3) -> void:
+func _aim(bone: int, from: Vector3, to: Vector3, twist: float = 0.0) -> void:
 	var rest: Basis = _skeleton.get_bone_global_rest(bone).basis.orthonormalized()
 	var turn: Quaternion = Quaternion(rest.y, (to - from).normalized())
-	_skeleton.set_bone_global_pose(bone, Transform3D(Basis(turn) * rest, from))
+	_skeleton.set_bone_global_pose(bone, Transform3D(Basis(turn) * rest * Basis(Vector3.UP, twist), from))
 
 
 func _on_bone(bone_name: String) -> BoneAttachment3D:
@@ -351,7 +363,7 @@ func play_hand_loss(hands_left: int) -> void:
 
 
 ## Cử chỉ tay: hiện chữ nổi trên đầu và nhấc tay lên một lúc.
-func show_gesture(text: String) -> void:
+func show_gesture(text: String, six_seven: bool = false) -> void:
 	if _gesture_label == null:
 		_gesture_label = Label3D.new()
 		_gesture_label.font_size = 40
@@ -368,11 +380,18 @@ func show_gesture(text: String) -> void:
 	_gesture_label.visible = true
 	_gesture_serial += 1
 	var serial: int = _gesture_serial
-	var hand: Node3D = _hands[0] if not _hands.is_empty() else null
-	if hand != null:
-		hand.position.y = HAND_REST_Y + 0.35
+	_rest_hands()
+	if six_seven:
+		_six_seven = 0.0
+	elif not _hands.is_empty():
+		_hands[0].position.y = HAND_REST_Y + 0.35
 	await get_tree().create_timer(2.0).timeout
 	if serial == _gesture_serial:
 		_gesture_label.visible = false
-		if hand != null:
-			hand.position.y = HAND_REST_Y
+		_rest_hands()
+
+
+func _rest_hands() -> void:
+	_six_seven = -1.0
+	for hand: MeshInstance3D in _hands:
+		hand.position.y = HAND_REST_Y

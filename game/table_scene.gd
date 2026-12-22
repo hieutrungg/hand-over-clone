@@ -712,7 +712,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			doll_view.click_step()
 		elif key.keycode == KEY_F and view != null and view.infant_target == view.my_id:
 			_submit({"type": "infant_response", "in_time": true})
-		elif key.keycode >= KEY_1 and key.keycode <= KEY_4:
+		elif key.keycode >= KEY_1 and key.keycode < KEY_1 + RuleEngine.GESTURE_COUNT:
 			_submit({"type": "gesture", "gesture": key.keycode - KEY_1 + 1})
 		elif key.keycode == KEY_W and view != null and view.is_ghost():
 			_submit({"type": "ghost_whisper"})
@@ -945,4 +945,5 @@ func _show_gesture(e: GameEvent) -> void:
 	var v: Variant = _avatars.get(Ser.get_int(e.data, "player", -1))
 	if v is Avatar:
 		var avatar: Avatar = v
-		avatar.show_gesture(EventText.gesture_name(Ser.get_int(e.data, "gesture")))
+		var kind: int = Ser.get_int(e.data, "gesture")
+		avatar.show_gesture(EventText.gesture_name(kind), kind == Avatar.SIX_SEVEN)

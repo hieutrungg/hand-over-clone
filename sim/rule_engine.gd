@@ -13,6 +13,7 @@ extends RefCounted
 
 enum Phase { IDLE, DRAFT, TURN, MATCH_OVER }
 
+const GESTURE_COUNT: int = 5
 const KEEP: String = "KEEP"
 const REPLACE: String = "REPLACE"
 
@@ -194,10 +195,10 @@ func apply(command: Dictionary) -> Array[GameEvent]:
 	return _fail("unknown_command")
 
 
-## Cử chỉ 1–4: ai cũng làm được (cả ghost), chỉ là biểu cảm; có thời gian chờ để chống spam.
+## Cử chỉ 1–5: ai cũng làm được (cả ghost), chỉ là biểu cảm; có thời gian chờ để chống spam.
 func _gesture(player: PlayerState, command: Dictionary) -> Array[GameEvent]:
 	var kind: int = Ser.get_int(command, "gesture", 0)
-	if kind < 1 or kind > 4:
+	if kind < 1 or kind > GESTURE_COUNT:
 		return _fail("bad_gesture")
 	var cooldown: float = Ser.get_float(Ser.get_dict(match_state.settings, "gesture"), "cooldown_seconds", 1.0)
 	var key: String = str(player.id)

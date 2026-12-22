@@ -72,7 +72,7 @@ HUD_PRESSURE,Pressure %.0f / %.0f (x%.2f),Áp suất %.0f / %.0f (x%.2f)
 HUD_CRANK_HINT,Click the crank (right-click or Space = fast),Bấm vào tay quay (chuột phải hoặc Space = quay nhanh)
 HUD_YOUR_HAND,Your hand,Tay bài của bạn
 HUD_NO_CARDS,No cards,Hết thẻ
-HUD_KEYS,[Click] press / play card   [F] react to the child   [1-4] gesture   [W] whisper / [B] bet (ghost)   [Space] Box / Doll   [L] language   [Esc] menu,[Chuột] bấm nút / dùng thẻ   [F] phản ứng với đứa trẻ   [1-4] cử chỉ   [W] thì thầm / [B] cược (bóng ma)   [Space] Box / Doll   [L] ngôn ngữ   [Esc] menu
+HUD_KEYS,[Click] press / play card   [F] react to the child   [1-5] gesture   [W] whisper / [B] bet (ghost)   [Space] Box / Doll   [L] language   [Esc] menu,[Chuột] bấm nút / dùng thẻ   [F] phản ứng với đứa trẻ   [1-5] cử chỉ   [W] thì thầm / [B] cược (bóng ma)   [Space] Box / Doll   [L] ngôn ngữ   [Esc] menu
 HUD_INFANT_PROMPT,A child attacks you! Press F now!,Đứa trẻ tấn công bạn! Bấm F ngay!
 HUD_KNOWN_MINE,You know button %d is a mine,Bạn biết nút %d là mìn
 HUD_KNOWN_SAFE,You know button %d is safe,Bạn biết nút %d an toàn
@@ -178,6 +178,7 @@ GESTURE_1,points,chỉ tay
 GESTURE_2,shows an open hand,xòe bàn tay
 GESTURE_3,clenches a fist,nắm tay lại
 GESTURE_4,waves,vẫy tay
+GESTURE_5,does the 67,làm 67
 MSG_GESTURE,%s %s,%s %s
 ERR_GESTURE_COOLDOWN,Slow down,Từ từ thôi
 ERR_BAD_GESTURE,Unknown gesture,Cử chỉ không có

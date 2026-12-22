@@ -34,10 +34,10 @@ func _test_rules() -> void:
 	_engine.apply({"type": "gesture", "player": 1, "gesture": 3})
 	check(_engine.last_error == "gesture_cooldown", "chưa đủ thời gian chờ")
 	_engine.advance_time(0.6)
-	events = _engine.apply({"type": "gesture", "player": 1, "gesture": 4})
+	events = _engine.apply({"type": "gesture", "player": 1, "gesture": 5})
 	check(events.size() == 1, "đủ thời gian chờ thì làm lại được")
 
-	for bad: int in [0, 5, -1, 99]:
+	for bad: int in [0, 6, -1, 99]:
 		_engine.apply({"type": "gesture", "player": 0, "gesture": bad})
 		check(_engine.last_error == "bad_gesture", "cử chỉ %d không hợp lệ" % bad)
 	_engine.apply({"type": "gesture", "player": 9, "gesture": 1})

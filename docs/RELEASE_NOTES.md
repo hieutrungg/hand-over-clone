@@ -11,7 +11,7 @@ Bản dựng đầu tiên của game party kinh dị 2-5 người, làm bằng G
 - **Cuối trận:** bảng thống kê (thẻ đã dùng, mạng đã mất, cược của ma đúng hay trật) và đếm ngược 9 giây rồi host kéo cả bàn về phòng chờ.
 - **Độ khó:** 4 mức (thoải mái, bình thường, khó, cực khó).
 - **Ngôn ngữ:** Tiếng Anh và Tiếng Việt (phím L để đổi).
-- **Điều khiển:** chuột trái bấm nút/thẻ. Box: bấm tay quay (chuột phải hoặc Space = quay nhanh). Wire: giữ chuột trái trên vòng rồi kéo theo dây. Doll: bấm nút lớn hoặc Space khi búp bê quay lưng. Simon: xem đèn nháy rồi bấm ô màu (hoặc phím mũi tên) theo đúng chuỗi. F phản ứng với đứa trẻ, 1-4 cử chỉ, W thì thầm, B cược người sẽ thắng (khi là ma).
+- **Điều khiển:** chuột trái bấm nút/thẻ. Box: bấm tay quay (chuột phải hoặc Space = quay nhanh). Wire: giữ chuột trái trên vòng rồi kéo theo dây. Doll: bấm nút lớn hoặc Space khi búp bê quay lưng. Simon: xem đèn nháy rồi bấm ô màu (hoặc phím mũi tên) theo đúng chuỗi. F phản ứng với đứa trẻ, 1-5 cử chỉ (5 = 67), W thì thầm, B cược người sẽ thắng (khi là ma).
 
 ## Cách chơi nhanh
 1. Chạy `TableOfHands.exe`. Nếu Windows báo "Windows protected your PC": bấm **More info**, rồi **Run anyway** (file chưa ký số).

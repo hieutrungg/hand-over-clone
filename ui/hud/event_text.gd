@@ -196,4 +196,4 @@ static func _event_card(d: Dictionary, ctx: Dictionary) -> String:
 
 ## Tên cử chỉ 1–4 đã dịch.
 static func gesture_name(kind: int) -> String:
-	return t("GESTURE_%d" % clampi(kind, 1, 4))
+	return t("GESTURE_%d" % clampi(kind, 1, RuleEngine.GESTURE_COUNT))
