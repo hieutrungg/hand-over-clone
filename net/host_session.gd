@@ -42,8 +42,8 @@ func in_game() -> bool:
 
 
 ## Host tự vào phòng của mình (peer 1).
-func add_host(player_name: String) -> void:
-	_add_member(HOST_PEER, player_name)
+func add_host(player_name: String, look: Dictionary = {}) -> void:
+	_add_member(HOST_PEER, player_name, look)
 	_welcome(HOST_PEER)
 	_broadcast_lobby()
 
@@ -100,14 +100,15 @@ func _on_join(peer: int, msg: Dictionary) -> void:
 	if members.size() >= max_players:
 		_reject(peer, "full")
 		return
-	_add_member(peer, Ser.get_string(msg, "name"))
+	_add_member(peer, Ser.get_string(msg, "name"), Ser.get_dict(msg, "look"))
 	_welcome(peer)
 	_broadcast_lobby()
 
 
 ## Các tùy chọn phòng host được đổi: khóa -> giá trị cho phép.
 const OPTIONS: Dictionary = {
-	"lives": [1, 2, 3, 4, 5],
+	# Mỗi mạng là một bàn tay: mất cả hai tay là thua.
+	"lives": [1, 2],
 	"turn_seconds": [10, 15, 20, 30, 0],
 	"traps_enabled": [true, false],
 	"events_enabled": [true, false],
@@ -285,6 +286,7 @@ func _broadcast_lobby() -> void:
 			"name": Ser.get_string(m, "name"),
 			"ready": Ser.get_bool(m, "ready") or Ser.get_int(m, "peer") == HOST_PEER,
 			"host": Ser.get_int(m, "peer") == HOST_PEER,
+			"look": Ser.get_dict(m, "look"),
 		})
 	for m: Dictionary in members:
 		_send(Ser.get_int(m, "peer"), NetProtocol.make(NetProtocol.LOBBY, {
@@ -321,7 +323,7 @@ func _member(peer: int) -> Dictionary:
 	return {}
 
 
-func _add_member(peer: int, raw_name: String) -> void:
+func _add_member(peer: int, raw_name: String, raw_look: Dictionary) -> void:
 	_slots_taken += 1
 	var base: String = raw_name.strip_edges().left(MAX_NAME)
 	if base.is_empty():
@@ -331,7 +333,7 @@ func _add_member(peer: int, raw_name: String) -> void:
 	while _name_taken(chosen):
 		chosen = "%s %d" % [base, suffix]
 		suffix += 1
-	members.append({"peer": peer, "name": chosen, "ready": false, "player_id": -1})
+	members.append({"peer": peer, "name": chosen, "ready": false, "player_id": -1, "look": Wardrobe.sanitize(raw_look, members.size())})
 
 
 func _name_taken(name_to_check: String) -> bool:

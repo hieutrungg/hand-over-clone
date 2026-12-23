@@ -362,7 +362,7 @@ func _begin_pick(player: PlayerState, slot: DraftSlot, need: int, events: Array[
 	slot.offered = []
 	slot.need = 0
 	if need > 0:
-		slot.offered = registry.offer_cards(rng, machine.get_id(), _int("offered_cards", 5), player.lives >= _int("lives", 3))
+		slot.offered = registry.offer_cards(rng, machine.get_id(), _int("offered_cards", 5), player.lives >= _int("lives", 2))
 		slot.need = mini(need, slot.offered.size())
 	if slot.need <= 0:
 		slot.stage = STAGE_DONE

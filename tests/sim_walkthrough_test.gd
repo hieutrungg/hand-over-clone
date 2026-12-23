@@ -167,7 +167,7 @@ func _test_walkthrough() -> void:
 	check(scan_event != null and scan_event.private_to == BINH, "Scan chỉ gửi cho Bình")
 	var binh_press: Array[GameEvent] = _press_safe(BINH)
 	check(_find(binh_press, GameEvent.TRAP_TRIGGERED) != null, "Trap kích hoạt khi bấm an toàn")
-	check(_lives(BINH) == 2, "Bình mất một tay (còn 2 mạng)")
+	check(_lives(BINH) == 1, "Bình mất một tay (còn 1 mạng)")
 	check(_find(binh_press, GameEvent.ROUND_ENDED) == null, "Trap không kết thúc vòng")
 	check(not _status(BINH, CardEffects.TRAP), "Trap hết sau lượt Bình")
 	check(_engine.active_player() == CHI, "qua lượt Chi")
@@ -202,7 +202,7 @@ func _test_walkthrough() -> void:
 	check(_find(second, GameEvent.RESCUE_USED) == null, "Rescue chưa dùng nên không tiêu hao")
 	var life: GameEvent = _find(second, GameEvent.LIFE_LOST)
 	check(life != null and Ser.get_int(life.data, "player", -1) == CHI, "Chi mất mạng")
-	check(_lives(CHI) == 2, "Chi còn 2 mạng")
+	check(_lives(CHI) == 1, "Chi còn 1 mạng")
 	check(_find(second, GameEvent.ROUND_ENDED) != null, "mìn kết thúc vòng")
 
 	# Bước 8: ROUND_END, không ai bị loại, vòng mới.
@@ -242,5 +242,5 @@ func _test_trap_miss() -> void:
 	_press_safe(AN)
 	var events: Array[GameEvent] = _press_safe(BINH)
 	check(_find(events, GameEvent.TRAP_TRIGGERED) == null, "Trap xác suất 0 không kích hoạt")
-	check(_lives(BINH) == 3, "Bình không mất mạng")
+	check(_lives(BINH) == 2, "Bình không mất mạng")
 	check(not _status(BINH, CardEffects.TRAP), "Trap hết sau lượt dù không trúng")

@@ -307,7 +307,9 @@ func _card_button(id: StringName, enabled: bool) -> Button:
 	var b: Button = Button.new()
 	b.custom_minimum_size = Vector2(170, 92)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.disabled = not enabled
+	# Thẻ chưa dùng được chỉ mờ đi; bấm vào vẫn báo lý do. Không giữ focus để phím mũi tên/Space luôn thuộc về máy.
+	b.modulate.a = 1.0 if enabled else 0.5
+	b.focus_mode = Control.FOCUS_NONE
 	if def == null:
 		b.text = String(id)
 	else:
@@ -316,7 +318,6 @@ func _card_button(id: StringName, enabled: bool) -> Button:
 		var color: Color = Color.html(EventText.group_color(def.group))
 		b.add_theme_color_override("font_color", color)
 		b.add_theme_color_override("font_hover_color", color.lightened(0.3))
-		b.add_theme_color_override("font_disabled_color", color.darkened(0.45))
 		b.add_theme_font_size_override("font_size", 13)
 	b.pressed.connect(func() -> void: card_pressed.emit(id))
 	return b

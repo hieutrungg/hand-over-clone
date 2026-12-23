@@ -37,6 +37,7 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Pass | Dùng xong là kết thúc lượt ngay, không bấm. Bị Bound thì thẻ vẫn mất nhưng lượt không kết thúc | GS 5.2 |
 | Thứ tự khi bấm | Rescue → Trap → mìn. Rescue chỉ tiêu hao khi bấm trúng mìn: không mất mạng nhưng vòng vẫn kết thúc | GS 5.3 mục 6 |
 | Trap | Xét mỗi lần bấm an toàn với xác suất `lose_hand_chance`; trúng thì mất 1 mạng và Trap mất ngay (tối đa một lần mỗi lượt). Bấm trúng mìn thì Trap không xét | |
+| Số mạng | 2 = số tay (`lives` = `hands`): mất cả hai tay là bị loại, nhân vật gục xuống bàn. Phòng chỉ chọn được 1 hoặc 2 mạng | Chủ dự án chốt, khác GS 2.4 (3 mạng) |
 | Mất mạng | `lives -1`, `hands_lost +1`, phát `LifeLost {player, lives, hands_left, reason}`; hết mạng thì thành ghost và phát `PlayerEliminated` | `hands_left = hands - hands_lost` |
 | Hết hiệu ứng | Hết lượt: `on_turn_end` (chạy Sabotage đã hoãn). Hết vòng: `on_round_end`; Sabotage chưa kịp chạy thì bỏ | |
 | Chọn người kế | `forced_next` (Reset) nếu người đó còn sống; nếu không thì người sống kế theo chiều hiện tại. `forced_next` luôn bị xóa sau khi dùng | |
@@ -59,8 +60,8 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Lệnh sai | `valid = false`, state máy không đổi | |
 | Mix-Up | Hoán vị vai trò mìn/an toàn giữa các nút **chưa bấm**; nút đã bấm giữ nguyên; xóa Scan/Hint đã có | GS 12G mô tả "xáo vị trí mọi nút" nên có thể khác; đổi ở `_mix_up()` |
 | Sabotage | Thêm 1 mìn vào nút chưa bấm và chưa là mìn; hết chỗ thì không làm gì; mất khi reset vòng | Thời điểm "sau lượt bạn" do RuleEngine quyết |
-| Removal | Gỡ 1 mìn chưa nổ ngẫu nhiên, chỉ khi còn ≥ 2 mìn | |
-| Scan | Chọn ngẫu nhiên một nút **chưa bấm** (có thể là mìn); chỉ người dùng thấy | |
+| Removal | Gỡ 1 mìn chưa nổ ngẫu nhiên, chỉ khi còn ≥ 2 mìn; ai đang biết nút đó là mìn thì thấy nó thành an toàn | |
+| Scan | Chọn ngẫu nhiên một nút **chưa bấm** (có thể là mìn), ưu tiên nút người dùng chưa biết (Hint cũng vậy); chỉ người dùng thấy | |
 | Hint | Chọn ngẫu nhiên một mìn chưa nổ; chỉ người dùng thấy | |
 | Hết hạn Scan/Hint | Xóa ở `begin_turn` của lượt kế tiếp và khi Mix-Up | |
 | Reverse | Máy chỉ phát `DirectionChanged` với chiều mới (đảo chiều lượt quanh bàn); RuleEngine ghi vào `RoundState.direction` | |

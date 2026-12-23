@@ -6,7 +6,7 @@ extends RefCounted
 const MAX_PACKET_BYTES: int = 65536
 
 # Client -> host
-const JOIN: String = "join"          # {name, code}
+const JOIN: String = "join"          # {name, code, look}
 const READY: String = "ready"        # {ready: bool}
 const START: String = "start"        # chỉ host
 const COMMAND: String = "cmd"        # {cmd: Dictionary}
@@ -19,7 +19,7 @@ const SET_OPTION: String = "set_option" # {key, value}, chỉ host, chỉ ở ph
 # Host -> client
 const WELCOME: String = "welcome"    # {code, player_slot}
 const REJECT: String = "reject"      # {reason}
-const LOBBY: String = "lobby"        # {members: [{name, ready, host}], max, code, machine}
+const LOBBY: String = "lobby"        # {members: [{name, ready, host, look}], max, code, machine}
 const STARTED: String = "started"    # {my_id}
 const EVENTS: String = "events"      # {events: [GameEvent.to_dict]}
 const VIEW: String = "view"          # {view: GameView.to_dict}

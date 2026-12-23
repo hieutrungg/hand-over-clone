@@ -178,6 +178,11 @@ func button_hit_at(camera: Camera3D, screen_pos: Vector2) -> bool:
 	return false
 
 
+## Nút lớn để tay nhân vật chạm vào.
+func button_node() -> Node3D:
+	return _button
+
+
 func click_step() -> void:
 	if _button != null and is_inside_tree():
 		var tween: Tween = create_tween()

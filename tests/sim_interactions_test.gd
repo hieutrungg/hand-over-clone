@@ -288,7 +288,7 @@ func _test_double_turn() -> void:
 	_press_safe(2)
 	var events: Array[GameEvent] = _press_mine(0)
 	check(_find(events, GameEvent.ROUND_ENDED) != null, "mìn ở lần bấm đầu kết thúc vòng")
-	check(_player(0).lives == 2, "mất đúng 1 mạng, không mất thêm")
+	check(_player(0).lives == 1, "mất đúng 1 mạng, không mất thêm")
 	check(_engine.match_state.round_state.round_index == 2, "sang vòng mới")
 
 
@@ -301,7 +301,7 @@ func _test_rescue_and_trap() -> void:
 	check(_status(0, CardEffects.RESCUE), "Rescue đặt dấu bảo vệ")
 	var events: Array[GameEvent] = _press_mine(0)
 	check(_find(events, GameEvent.RESCUE_USED) != null, "Rescue bị tiêu hao khi dính mìn")
-	check(_player(0).lives == 3 and _find(events, GameEvent.LIFE_LOST) == null, "Rescue: không mất mạng")
+	check(_player(0).lives == 2 and _find(events, GameEvent.LIFE_LOST) == null, "Rescue: không mất mạng")
 	check(_find(events, GameEvent.ROUND_ENDED) != null, "Rescue: vòng vẫn kết thúc")
 
 	# Rescue không tiêu hao khi bấm an toàn: lượt hai lần bấm, lần một an toàn, lần hai dính mìn thì Rescue cứu.
@@ -313,7 +313,7 @@ func _test_rescue_and_trap() -> void:
 	var first: Array[GameEvent] = _press_safe(1)
 	check(_status(1, CardEffects.RESCUE) and _find(first, GameEvent.RESCUE_USED) == null, "Rescue còn sau lần bấm an toàn")
 	var second: Array[GameEvent] = _press_mine(1)
-	check(_find(second, GameEvent.RESCUE_USED) != null and _player(1).lives == 3, "lần hai dính mìn: Rescue cứu")
+	check(_find(second, GameEvent.RESCUE_USED) != null and _player(1).lives == 2, "lần hai dính mìn: Rescue cứu")
 
 	# Rescue chỉ có hiệu lực trong lượt: sang lượt sau là hết.
 	_start(3, {0: ["rescue"]})
@@ -328,7 +328,7 @@ func _test_rescue_and_trap() -> void:
 	for e: Dictionary in _player(1).effects:
 		e["lose_hand_chance"] = 1.0
 	var trap: Array[GameEvent] = _press_safe(1)
-	check(_find(trap, GameEvent.TRAP_TRIGGERED) != null and _player(1).lives == 2, "Trap trúng: mất 1 mạng")
+	check(_find(trap, GameEvent.TRAP_TRIGGERED) != null and _player(1).lives == 1, "Trap trúng: mất 1 mạng")
 	check(_find(trap, GameEvent.ROUND_ENDED) == null and _active() == 2, "Trap không kết thúc vòng")
 
 	# Thứ tự: Rescue trước, Trap sau, mìn cuối. Dính mìn khi có cả Rescue và Trap: Rescue cứu, Trap không kích.
@@ -340,7 +340,7 @@ func _test_rescue_and_trap() -> void:
 	_play(1, "rescue")
 	var combo: Array[GameEvent] = _press_mine(1)
 	check(_find(combo, GameEvent.RESCUE_USED) != null, "Rescue được xét trước")
-	check(_find(combo, GameEvent.TRAP_TRIGGERED) == null and _player(1).lives == 3, "Trap chỉ xét khi bấm an toàn")
+	check(_find(combo, GameEvent.TRAP_TRIGGERED) == null and _player(1).lives == 2, "Trap chỉ xét khi bấm an toàn")
 
 	# Trap trúng khi còn 1 mạng thì bị loại.
 	_start(3, {0: ["trap"]})
@@ -534,7 +534,7 @@ func _test_timeouts() -> void:
 	# lose_life: mất 1 mạng rồi qua lượt, không bấm răng.
 	_start(3, {}, 4, {"timeout_policy": "lose_life"})
 	var penalty: Array[GameEvent] = _engine.advance_time(100.0)
-	check(_player(0).lives == 2 and _active() == 1, "lose_life: mất 1 mạng và qua lượt")
+	check(_player(0).lives == 1 and _active() == 1, "lose_life: mất 1 mạng và qua lượt")
 	check(_find(penalty, GameEvent.BUTTON_PRESSED) == null, "lose_life: không tự bấm")
 
 	# lose_life làm hết mạng thì bị loại.
@@ -621,7 +621,7 @@ func _test_random_playouts() -> void:
 			var winners: int = _engine.match_state.alive_players().size()
 			check(winners == 1 and _engine.winner_id >= 0, "đúng một người thắng (%d người, seed %d)" % [players, seed_value])
 			for p: PlayerState in _engine.match_state.players:
-				check(p.lives >= 0 and p.lives <= 3, "mạng trong khoảng hợp lệ")
+				check(p.lives >= 0 and p.lives <= 2, "mạng trong khoảng hợp lệ")
 				check(p.alive == (p.lives > 0), "alive khớp với số mạng")
 				check(p.alive != p.ghost, "ghost là người đã loại")
 	check(finished == 24, "cả 24 ván ngẫu nhiên chạy xong")

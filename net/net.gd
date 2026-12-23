@@ -33,7 +33,7 @@ func is_active() -> bool:
 
 
 ## Mở phòng. Trả OK hoặc mã lỗi của ENet (ví dụ cổng đã bị dùng).
-func host_room(port: int, player_name: String, registry: CardRegistry, settings: Dictionary, match_seed: int) -> Error:
+func host_room(port: int, player_name: String, registry: CardRegistry, settings: Dictionary, match_seed: int, look: Dictionary = {}) -> Error:
 	shutdown()
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	var err: Error = peer.create_server(port, MAX_CONNECTIONS)
@@ -47,12 +47,12 @@ func host_room(port: int, player_name: String, registry: CardRegistry, settings:
 	host_session.kick = _host_kick
 	client = NetClient.new()
 	client.send = func(msg: Dictionary) -> void: host_session.handle(HostSession.HOST_PEER, msg)
-	host_session.add_host(player_name)
+	host_session.add_host(player_name, look)
 	return OK
 
 
 ## Vào phòng của host ở `address:port` bằng mã phòng. Kết quả báo qua các signal của `client`.
-func join_room(address: String, port: int, player_name: String, code: String) -> Error:
+func join_room(address: String, port: int, player_name: String, code: String, look: Dictionary = {}) -> Error:
 	shutdown()
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	var err: Error = peer.create_client(address, port)
@@ -64,7 +64,7 @@ func join_room(address: String, port: int, player_name: String, code: String) ->
 	client.send = _client_send
 	client.player_name = player_name
 	client.rejected.connect(func(_reason: String) -> void: _close_after_reject = true)
-	_pending_join = {"name": player_name, "code": RoomCode.normalize(code)}
+	_pending_join = {"name": player_name, "code": RoomCode.normalize(code), "look": look}
 	_join_sent = false
 	return OK
 
@@ -148,7 +148,7 @@ func _poll_client() -> void:
 	var status: MultiplayerPeer.ConnectionStatus = _enet.get_connection_status()
 	if status == MultiplayerPeer.CONNECTION_CONNECTED and not _join_sent and not _pending_join.is_empty():
 		_join_sent = true
-		client.join(Ser.get_string(_pending_join, "name"), Ser.get_string(_pending_join, "code"))
+		client.join(Ser.get_string(_pending_join, "name"), Ser.get_string(_pending_join, "code"), Ser.get_dict(_pending_join, "look"))
 		client_ready.emit()
 	while _enet != null and _enet.get_available_packet_count() > 0:
 		_enet.get_packet_peer()

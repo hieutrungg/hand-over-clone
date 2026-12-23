@@ -199,6 +199,11 @@ func button_index_at(camera: Camera3D, screen_pos: Vector2) -> int:
 	return -1
 
 
+## Nút để tay nhân vật chạm vào; null nếu không có.
+func button_node(index: int) -> Node3D:
+	return _buttons[index] if index >= 0 and index < _buttons.size() else null
+
+
 ## Gọi khi người chơi bấm nút (chuột hoặc test).
 func click_index(index: int) -> void:
 	if index >= 0 and index < _buttons.size():

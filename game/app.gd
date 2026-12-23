@@ -113,8 +113,16 @@ func show_menu(message: String = "") -> void:
 	_menu.difficulty_changed.connect(func(level: String) -> void: balance["difficulty_level"] = level)
 	_menu.host_requested.connect(_host)
 	_menu.join_requested.connect(_join)
+	_menu.wardrobe_requested.connect(_open_wardrobe)
 	_menu.quit_requested.connect(func() -> void: get_tree().quit())
 	_menu.show_status(message)
+
+
+## Chọn nhân vật đè lên menu, để tên và địa chỉ đang gõ không mất.
+func _open_wardrobe() -> void:
+	var screen: WardrobeScreen = WardrobeScreen.new()
+	_layer.add_child(screen)
+	screen.closed.connect(screen.queue_free)
 
 
 func _drop_net() -> void:
@@ -136,7 +144,7 @@ func _start_bots() -> void:
 func _host(player_name: String, port: int) -> void:
 	_new_net()
 	var room_seed: int = _auto_seed if _auto_seed >= 0 else int(Time.get_ticks_usec() % 1000000)
-	var err: Error = _net.host_room(port, player_name, registry, balance, room_seed)
+	var err: Error = _net.host_room(port, player_name, registry, balance, room_seed, GameSettings.look)
 	if err != OK:
 		show_menu(EventText.t("ERR_CANT_HOST"))
 		return
@@ -148,7 +156,7 @@ func _host(player_name: String, port: int) -> void:
 
 func _join(player_name: String, address: String, port: int, code: String) -> void:
 	_new_net()
-	var err: Error = _net.join_room(address, port, player_name, code)
+	var err: Error = _net.join_room(address, port, player_name, code, GameSettings.look)
 	if err != OK:
 		show_menu(EventText.t("ERR_CANT_JOIN"))
 		return

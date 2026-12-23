@@ -1,6 +1,6 @@
 {
   "players": { "min": 2, "max": 5 },
-  "lives": 3,
+  "lives": 2,
   "hands": 2,
   "turn_seconds": 30,
   "draft_seconds": 45,

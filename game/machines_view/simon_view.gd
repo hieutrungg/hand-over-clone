@@ -169,6 +169,11 @@ func color_hit_at(camera: Camera3D, screen_pos: Vector2) -> int:
 	return -1
 
 
+## Ô màu để tay nhân vật chạm vào; null nếu không có.
+func pad_node(color: int) -> Node3D:
+	return _pads[color] if color >= 0 and color < _pads.size() else null
+
+
 func click_color(color: int) -> void:
 	if color < 0 or color >= _mats.size() or _playing:
 		return

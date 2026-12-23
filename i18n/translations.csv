@@ -206,7 +206,7 @@ PAUSE_RESUME,Resume,Tiếp tục
 PAUSE_LANGUAGE,Language: English / Tiếng Việt,Ngôn ngữ: English / Tiếng Việt
 PAUSE_LEAVE,Leave match,Rời ván
 PAUSE_VOLUME,Volume: %d%%,Âm lượng: %d%%
-HELP_GENERAL,"Each player has 3 lives (hands). Play cards before your action, then act on the machine. Lose a life when the machine hits you; at 0 you become a ghost. Last one standing wins.","Mỗi người có 3 mạng (tay). Dùng thẻ trước khi hành động, rồi thao tác trên máy. Bị máy trúng thì mất 1 mạng; hết mạng thành ma. Người cuối cùng còn sống thắng."
+HELP_GENERAL,"Each player has 2 lives (hands). Play cards before your action, then act on the machine. Lose a hand when the machine hits you; lose both and you are out and become a ghost. Last one standing wins.","Mỗi người có 2 mạng (2 tay). Dùng thẻ trước khi hành động, rồi thao tác trên máy. Bị máy trúng thì mất 1 tay; mất cả 2 tay là thua, gục xuống bàn và thành ma. Người cuối cùng còn sống thắng."
 HELP_JAW,"Press buttons without hitting a mine. Mines snap the jaw shut.","Bấm nút mà không trúng mìn. Mìn làm hàm sập xuống."
 HELP_BOX,"Crank 6 times per turn. Pressure above the limit can make the glove punch.","Quay tay 6 lần mỗi lượt. Áp suất vượt ngưỡng có thể làm găng đấm bật ra."
 HELP_WIRE,"Hold the ring and guide it along the wire to the yellow marker. Touching the wire costs a life.","Giữ vòng và dẫn theo dây tới mốc vàng. Chạm dây là mất 1 mạng."
@@ -244,3 +244,31 @@ WORD_NONE,nobody,chưa ai
 ERR_BAD_BET_TARGET,You can only bet on a living player other than yourself,Chỉ cược được vào người còn sống và không phải chính bạn
 UI_BET_WON,Your bet on %s was right!,Bạn cược đúng vào %s!
 UI_BET_LOST,Your bet on %s was wrong,Bạn cược trật vào %s
+UI_WARDROBE,Choose character,Chọn nhân vật
+UI_WARD_SAVE,Save and close,Lưu và đóng
+UI_WARD_CANCEL,Cancel,Hủy
+UI_WARD_HINT,Drag to turn the character,Kéo chuột để xoay nhân vật
+WARD_BODY,Character,Nhân vật
+WARD_HAIR,Hair,Tóc
+WARD_HAIR_COLOR,Hair color,Màu tóc
+WARD_TOP,Top,Áo
+WARD_TOP_COLOR,Top color,Màu áo
+WARD_BOTTOM,Bottoms,Quần
+WARD_BOTTOM_COLOR,Bottoms color,Màu quần
+WARD_SHOES,Shoes,Giày
+WARD_BODY_0,Male,Nam
+WARD_BODY_1,Female,Nữ
+WARD_HAIR_0,Shaved,Cạo trọc
+WARD_HAIR_1,Short,Ngắn
+WARD_HAIR_2,Bob,Ngang vai
+WARD_HAIR_3,Long,Dài
+WARD_TOP_0,Underwear,Đồ lót
+WARD_TOP_1,Tank top,Ba lỗ
+WARD_TOP_2,T-shirt,Áo phông
+WARD_TOP_3,Long sleeves,Dài tay
+WARD_BOTTOM_0,Underwear,Đồ lót
+WARD_BOTTOM_1,Shorts,Quần đùi
+WARD_BOTTOM_2,Trousers,Quần dài
+WARD_SHOES_0,Barefoot,Chân trần
+WARD_SHOES_1,Shoes,Đi giày
+HUD_SIMON_WAIT,Wait for the lights to finish then press,Chờ đèn nháy xong rồi hãy bấm

@@ -4,7 +4,7 @@ extends RefCounted
 var id: int = 0
 var player_name: String = ""
 var seat: int = 0
-var lives: int = 3
+var lives: int = 2
 var hands_lost: int = 0
 var cards: Array[StringName] = []
 var alive: bool = true

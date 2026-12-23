@@ -20,6 +20,7 @@ var _seg_end: PackedFloat32Array = PackedFloat32Array()
 var _wire_mat: StandardMaterial3D
 var _done_mat: StandardMaterial3D
 var _ring: Node3D
+var _handle: Node3D
 var _ring_target: Vector3 = Vector3.ZERO
 var _marker: MeshInstance3D
 var _puzzle: String = ""
@@ -128,7 +129,8 @@ func build(view: Dictionary) -> void:
 	torus_node.material_override = ring_mat
 	_ring.add_child(torus_node)
 	MachineParts.beam(_ring, Vector3(inner + 0.02, 0, 0), Vector3(inner + 0.3, 0.2, 0.0), 0.025, MachineParts.mat(Color(0.12, 0.09, 0.07), 0.0, 0.85))
-	MachineParts.cyl(_ring, 0.05, 0.28, Vector3(inner + 0.4, 0.27, 0), MachineParts.mat(Color(0.5, 0.08, 0.06), 0.0, 0.6), -1.0, 12).rotation.z = -1.0
+	_handle = MachineParts.cyl(_ring, 0.05, 0.28, Vector3(inner + 0.4, 0.27, 0), MachineParts.mat(Color(0.5, 0.08, 0.06), 0.0, 0.6), -1.0, 12)
+	_handle.rotation.z = -1.0
 	if not pts.is_empty():
 		_ring_target = pts[0]
 		_ring.position = pts[0]
@@ -188,6 +190,11 @@ func snap_ring() -> void:
 
 func ring_world_position() -> Vector3:
 	return _board.to_global(_ring.position) if _ring != null else global_position
+
+
+## Cán vòng dây để tay nhân vật cầm.
+func handle_node() -> Node3D:
+	return _handle
 
 
 func segment_count() -> int:

@@ -222,7 +222,13 @@ func _removal() -> void:
 			live_mines.append(i)
 	if live_mines.size() < 2:
 		return
-	_mine[live_mines[_rng.pick_index(live_mines.size())]] = false
+	var removed: int = live_mines[_rng.pick_index(live_mines.size())]
+	_mine[removed] = false
+	# Ai đang biết đây là mìn thì phải thấy nó đã an toàn.
+	for player: Variant in _knowledge.keys():
+		var known: Dictionary = _peek_knowledge(_knowledge, player)
+		if known.has(removed):
+			known[removed] = STATE_SAFE
 
 
 ## Hoán vị vai trò (mìn/an toàn) giữa các nút chưa bấm; nút đã bấm giữ nguyên. Xóa mọi hiểu biết đã có.
@@ -239,11 +245,19 @@ func _mix_up() -> void:
 	_knowledge.clear()
 
 
+## Bỏ các nút người chơi đã biết; biết hết rồi thì giữ nguyên.
+func _prefer_unknown(slots: Array[int], player: int) -> Array[int]:
+	var known: Dictionary = _peek_knowledge(_knowledge, player)
+	var fresh: Array[int] = slots.filter(func(i: int) -> bool: return not known.has(i))
+	return slots if fresh.is_empty() else fresh
+
+
 func _scan(player: int) -> Array[GameEvent]:
 	var events: Array[GameEvent] = []
 	var slots: Array[int] = _unpressed_indices()
 	if _ended or slots.is_empty():
 		return events
+	slots = _prefer_unknown(slots, player)
 	var index: int = slots[_rng.pick_index(slots.size())]
 	var state: String = STATE_MINE if _mine[index] else STATE_SAFE
 	_knowledge_for(player)[index] = state
@@ -259,6 +273,7 @@ func _hint(player: int) -> Array[GameEvent]:
 			live_mines.append(i)
 	if _ended or live_mines.is_empty():
 		return events
+	live_mines = _prefer_unknown(live_mines, player)
 	var index: int = live_mines[_rng.pick_index(live_mines.size())]
 	_knowledge_for(player)[index] = STATE_MINE
 	events.append(GameEvent.make(GameEvent.HINT_RESULT, {"index": index}, player))

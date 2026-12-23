@@ -15,14 +15,33 @@ const SEAT_COLORS: Array[Color] = [
 	Color(0.85, 0.7, 0.25), Color(0.7, 0.4, 0.8),
 ]
 ## Ghế sát mép bàn (bán kính bàn 2,45) để tay thật với tới mặt bàn.
-const SEAT_RADIUS: float = 2.25
-## Ghế của mình chỉ có hai tay: phóng to và đưa sát máy hơn cho camera thấy rõ.
-const MY_SEAT_RADIUS: float = 1.95
-const SEAT_SCALE: float = 0.85
-const MY_SEAT_SCALE: float = 1.5
+## Bàn vừa tầm người: đứng dậy gập người thì với tới khoảng giữa máy.
+const TABLE_TOP: float = 0.86
+## Tay quay, vòng dây được lệch khỏi hướng người chơi tối đa chừng này (rad); quá thì máy mới xoay.
+const HANDLE_SLACK: float = 0.6
+const MACHINE_SCALE: Vector3 = Vector3(0.55, 0.55, 0.55)
+## Máy trượt trên bàn về phía người đang chơi để họ với tới hàng nút xa.
+const MACHINE_SLIDE: float = 0.22
+const MY_TURN_AIM_SPEED: float = 30.0
+## Đợi người cuối cùng gục xuống rồi mới hiện bảng kết quả.
+const RESULT_DELAY: float = 1.8
+## Mình bị loại: đầu gục xuống bàn, nằm một lúc rồi ngẩng lên làm ma.
+const FAINT_DROP: Vector3 = Vector3(0, -0.5, -0.12)
+const FAINT_ROLL: float = 0.75
+const SEAT_RADIUS: float = 0.815
+## Ghế của mình chỉ có hai tay: đưa sát máy cho mắt nhìn thấy.
+const MY_SEAT_RADIUS: float = 0.79
+const SEAT_SCALE: float = 0.95
+const MY_SEAT_SCALE: float = 0.95
 const LAMP_BASE: float = 2.2
 const WIRE_SEND_INTERVAL: float = 0.04
-const CAMERA_POS: Vector3 = Vector3(0, 3.2, 5.8)
+## Mắt của người chơi (góc nhìn thứ nhất), nhổm lên một chút để thấy hết mặt máy.
+const CAMERA_POS: Vector3 = Vector3(0, 1.63, 1.33)
+const CAMERA_LOOK: Vector3 = Vector3(0, 1.02, 0)
+const CAMERA_FOV: float = 70.0
+## Chuột vượt quá phần này của nửa màn hình thì đầu quay sang bên, tối đa LOOK_YAW.
+const LOOK_EDGE: float = 0.7
+const LOOK_YAW: float = 0.45
 
 var session: LocalSession
 ## Đặt trước khi add_child để chơi mạng (NetClient đã vào ván hoặc sắp nhận STARTED).
@@ -43,6 +62,13 @@ var _wire_timer: float = 0.0
 ## Máy chơi ("jaw" hoặc "box"); rỗng = theo balance.json.
 var machine_id: String = ""
 var camera: Camera3D
+## Máy xoay mặt về phía người đang đến lượt để ai cũng với tới nút.
+var _machine_yaw: float = 0.0
+var _machine_at: Vector3 = Vector3(0, TABLE_TOP, 0)
+var _machine_user: int = -1
+## Hướng muốn quay đầu (-1 trái, 1 phải) và góc đang quay.
+var _look: float = 0.0
+var _yaw: float = 0.0
 var lamp: OmniLight3D
 var sfx: Sfx
 ## Máy khách tự chơi bằng ViewBot (chạy thử nhiều bản, không cần người).
@@ -67,6 +93,7 @@ var _auto_serial: int = -1
 var _lamp_scale: float = 1.0
 var _lamp_tween: Tween = null
 var _shake: float = 0.0
+var _faint: float = 0.0
 var _clock: float = 0.0
 var _flash: ColorRect
 var _shot_fx: String = ""
@@ -148,13 +175,13 @@ func _build_world() -> void:
 	Atmosphere.build_dust(self)
 	var table_model: Node3D = Props.load_model(Props.TABLE)
 	if table_model != null:
-		table_model.scale = Vector3(3.5, 0.76, 3.5)
+		table_model.scale = Vector3(1.25, 0.85, 1.25)
 		add_child(table_model)
 	else:
 		var top: MeshInstance3D = MeshInstance3D.new()
 		var cylinder: CylinderMesh = CylinderMesh.new()
-		cylinder.top_radius = 2.5
-		cylinder.bottom_radius = 2.5
+		cylinder.top_radius = 0.875
+		cylinder.bottom_radius = 0.875
 		cylinder.height = 0.1
 		top.mesh = cylinder
 		top.material_override = _solid(Color(0.36, 0.24, 0.15))
@@ -165,52 +192,52 @@ func _build_world() -> void:
 	_add_box(Vector3(0.5, 0.7, 0.5), Vector3(0, 0.35, 0), Color(0.25, 0.16, 0.1))
 
 	jaw_view = JawView.new()
-	jaw_view.position = Vector3(0, 0.77, 0)
-	jaw_view.scale = Vector3(1.3, 1.3, 1.3)
+	jaw_view.position = Vector3(0, TABLE_TOP, 0)
+	jaw_view.scale = MACHINE_SCALE
 	add_child(jaw_view)
 	jaw_view.button_clicked.connect(_on_jaw_clicked)
 
 	box_view = BoxView.new()
-	box_view.position = Vector3(0, 0.77, 0)
-	box_view.scale = Vector3(1.3, 1.3, 1.3)
+	box_view.position = Vector3(0, TABLE_TOP, 0)
+	box_view.scale = MACHINE_SCALE
 	box_view.visible = false
 	add_child(box_view)
 	box_view.crank_clicked.connect(_on_crank_clicked)
 
 	doll_view = DollView.new()
-	doll_view.position = Vector3(0, 0.77, 0)
-	doll_view.scale = Vector3(1.3, 1.3, 1.3)
+	doll_view.position = Vector3(0, TABLE_TOP, 0)
+	doll_view.scale = MACHINE_SCALE
 	doll_view.visible = false
 	add_child(doll_view)
 	doll_view.step_clicked.connect(_on_doll_step)
 
 	simon_view = SimonView.new()
-	simon_view.position = Vector3(0, 0.77, 0)
-	simon_view.scale = Vector3(1.3, 1.3, 1.3)
+	simon_view.position = Vector3(0, TABLE_TOP, 0)
+	simon_view.scale = MACHINE_SCALE
 	simon_view.visible = false
 	add_child(simon_view)
 	simon_view.color_clicked.connect(_on_simon_color)
 
 	wire_view = WireView.new()
-	wire_view.position = Vector3(0, 0.77, 0)
-	wire_view.scale = Vector3(1.3, 1.3, 1.3)
+	wire_view.position = Vector3(0, TABLE_TOP, 0)
+	wire_view.scale = MACHINE_SCALE
 	wire_view.visible = false
 	add_child(wire_view)
 
 	camera = Camera3D.new()
 	camera.position = CAMERA_POS
-	camera.fov = 62.0
+	camera.fov = CAMERA_FOV
 	add_child(camera)
-	camera.look_at(Vector3(0, 0.6, 0.4))
+	camera.look_at(CAMERA_LOOK)
 
 
 ## Hai đèn lồng đặt trên bàn (mô hình CC0); thiếu file thì bỏ qua.
 func _add_lanterns() -> void:
-	for x: float in [-1.75, 1.75]:
+	for x: float in [-1.0, 1.0]:
 		var lantern: Node3D = Props.load_model(Props.LANTERN)
 		if lantern == null:
 			return
-		lantern.position = Vector3(x, 0.76, -0.5)
+		lantern.position = Vector3(x, 0.0, -2.3)
 		lantern.scale = Vector3(3.0, 3.0, 3.0)
 		add_child(lantern)
 
@@ -282,8 +309,16 @@ func _build_avatars(view: GameView) -> void:
 		avatar.scale = Vector3.ONE * size
 		avatar.rotation.y = atan2(pos.x, pos.z)
 		add_child(avatar)
-		avatar.build(Ser.get_string(p, "name"), SEAT_COLORS[seat % SEAT_COLORS.size()], not mine, seat)
+		avatar.build(Ser.get_string(p, "name"), SEAT_COLORS[seat % SEAT_COLORS.size()], not mine, _look_for(id, seat, mine))
 		_avatars[id] = avatar
+
+
+## Chơi mạng: ngoại hình host gửi ở phòng chờ (thứ tự thành viên = mã người chơi). Chơi một mình: của mình, bot mặc định.
+func _look_for(id: int, seat: int, mine: bool) -> Dictionary:
+	if is_remote():
+		var known: bool = id >= 0 and id < remote_client.lobby.size()
+		return Wardrobe.sanitize(Ser.get_dict(remote_client.lobby[id], "look") if known else {}, seat)
+	return Wardrobe.sanitize(GameSettings.look if mine else {}, seat)
 
 
 # ---------------------------------------------------------------- nguồn dữ liệu
@@ -348,7 +383,12 @@ func _on_remote_view() -> void:
 
 
 func _on_remote_error(code: String) -> void:
+	_show_error(code)
+
+
+func _show_error(code: String) -> void:
 	hud.add_log("[color=#ff8080]%s[/color]" % EventText.error_text(code))
+	hud.set_prompt(EventText.error_text(code))
 
 
 func _on_remote_closed(_reason: String) -> void:
@@ -456,7 +496,37 @@ func _sync_avatars(view: GameView) -> void:
 		if v is Avatar:
 			var avatar: Avatar = v
 			var active: bool = id == view.active_player and view.phase == RuleEngine.Phase.TURN
+			if active and id != _machine_user:
+				_machine_user = id
+				_aim_machine(avatar.rotation.y, id == view.my_id)
+				if id == view.my_id:
+					for other: Avatar in _avatars.values():
+						if other != avatar:
+							other.let_go()
 			avatar.apply_state(Ser.get_string(p, "name"), Ser.get_int(p, "hands_lost"), Ser.get_bool(p, "alive"), active)
+
+
+func _aim_machine(seat_yaw: float, mine: bool) -> void:
+	_machine_yaw = 0.0 if mine else _yaw_for(seat_yaw)
+	_machine_at = Vector3(0, TABLE_TOP, 0)
+	if not mine:
+		_machine_at += Vector3(sin(seat_yaw), 0, cos(seat_yaw)) * MACHINE_SLIDE
+
+
+## Góc xoay máy cho người ngồi ở hướng `seat_yaw`. Máy mìn, con rối quay hẳn về họ; Box, Wire xoay từ góc `from`
+## vừa đủ cho tay cầm vào tầm với để bạn còn thấy mặt trước; Simon đứng yên cho dễ nhớ màu.
+func _yaw_for(seat_yaw: float, from: float = 0.0) -> float:
+	if doll_view.visible or not (simon_view.visible or box_view.visible or wire_view.visible):
+		return seat_yaw
+	if simon_view.visible:
+		return 0.0
+	var view: Node3D = box_view if box_view.visible else wire_view
+	var handle: Node3D = box_view.handle_node() if box_view.visible else wire_view.handle_node()
+	if handle == null:
+		return 0.0
+	var grip: Vector3 = view.to_local(handle.global_position)
+	var off: float = wrapf(seat_yaw - atan2(grip.x, grip.z) - from, -PI, PI)
+	return from + off - clampf(off, -HANDLE_SLACK, HANDLE_SLACK)
 
 
 func _refresh_draft(view: GameView) -> void:
@@ -496,6 +566,7 @@ func _show_result(view: GameView) -> void:
 	_result_shown = true
 	var winner_name: String = view.player_name(view.winner_id) if view.winner_id >= 0 else "?"
 	result.show_result(winner_name, view.winner_id == view.my_id, view.round_index, _stats_text(view))
+	result.reveal(RESULT_DELAY)
 	if is_remote():
 		result.set_action_text(EventText.t("UI_REMATCH") if remote_client.is_host else EventText.t("UI_LEAVE"))
 		result.start_countdown(_return_to_lobby_seconds())
@@ -516,7 +587,7 @@ func _submit(command: Dictionary) -> void:
 		return
 	var events: Array[GameEvent] = session.submit(command)
 	if events.is_empty() and not session.engine.last_error.is_empty():
-		hud.add_log("[color=#ff8080]%s[/color]" % EventText.error_text(session.engine.last_error))
+		_show_error(session.engine.last_error)
 		return
 	_handle(events)
 
@@ -679,6 +750,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _is_simon():
 			if click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
+				if simon_view.is_playing():
+					hud.set_prompt(EventText.t("HUD_SIMON_WAIT"))
 				simon_view.click_color(simon_view.color_hit_at(camera, click.position))
 			return
 		if _is_wire() and click.button_index == MOUSE_BUTTON_LEFT:
@@ -794,6 +867,7 @@ func _play_effects(events: Array[GameEvent]) -> void:
 	for e: GameEvent in events:
 		if not e.is_public():
 			continue
+		_touch_machine(e)
 		match e.type:
 			GameEvent.CARD_USED:
 				_count_stat(Ser.get_int(e.data, "player", -1), "cards")
@@ -824,8 +898,33 @@ func _play_effects(events: Array[GameEvent]) -> void:
 			GameEvent.TRAP_TRIGGERED:
 				_blackout()
 			GameEvent.PLAYER_ELIMINATED:
+				if Ser.get_int(e.data, "player", -1) == _my_id_or_neg():
+					_faint_now()
 				_count_stat(Ser.get_int(e.data, "player", -1), "lost", Ser.get_int(e.data, "lives_lost"))
 				_flash_screen(Color(0.5, 0.0, 0.0, 0.5), 0.9)
+
+
+## Người vừa thao tác thì tay với tới đúng chỗ trên máy.
+func _touch_machine(e: GameEvent) -> void:
+	var v: Variant = _avatars.get(Ser.get_int(e.data, "player", -1))
+	if not v is Avatar:
+		return
+	var avatar: Avatar = v
+	match e.type:
+		GameEvent.BUTTON_PRESSED:
+			avatar.touch(jaw_view.button_node(Ser.get_int(e.data, "index", -1)), Vector3(0, 0.1, 0), 0.25, false)
+		GameEvent.CRANK:
+			avatar.touch(box_view.handle_node(), Vector3.ZERO, 0.45, true)
+		GameEvent.WIRE_MOVE, GameEvent.WIRE_TOUCH:
+			if Ser.get_int(e.data, "player", -1) != _my_id_or_neg():
+				_machine_yaw = _yaw_for(avatar.rotation.y, _machine_yaw)
+			avatar.touch(wire_view.handle_node(), Vector3.ZERO, 0.6, true, Ser.get_int(e.data, "player", -1) == _my_id_or_neg())
+		GameEvent.DOLL_STEP, GameEvent.DOLL_CAUGHT:
+			avatar.touch(doll_view.button_node(), Vector3(0, 0.08, 0), 0.25, false)
+		GameEvent.SIMON_PRESS:
+			avatar.touch(simon_view.pad_node(Ser.get_int(e.data, "color", -1)), Vector3(0, 0.06, 0), 0.25, false)
+		GameEvent.SIMON_WRONG:
+			avatar.touch(simon_view.pad_node(Ser.get_int(e.data, "got", -1)), Vector3(0, 0.06, 0), 0.25, false)
 
 
 func _my_id_or_neg() -> int:
@@ -886,6 +985,13 @@ func _on_life_lost(e: GameEvent) -> void:
 	tween.tween_property(self, "_lamp_scale", 1.0, 0.5)
 
 
+func _faint_now() -> void:
+	var tween: Tween = create_tween()
+	tween.tween_property(self, "_faint", 1.0, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	tween.tween_interval(1.6)
+	tween.tween_property(self, "_faint", 0.0, 1.0).set_trans(Tween.TRANS_SINE)
+
+
 ## Mỗi lúc chỉ một hiệu ứng đèn chạy; hiệu ứng mới thay hiệu ứng cũ.
 func _new_lamp_tween() -> Tween:
 	if _lamp_tween != null:
@@ -918,13 +1024,33 @@ func _animate_atmosphere(delta: float) -> void:
 		var sway: float = 1.0 + 0.05 * sin(_clock * 7.3) + 0.03 * sin(_clock * 17.1 + 1.3)
 		lamp.light_energy = LAMP_BASE * _lamp_scale * sway
 		lamp.position.x = sin(_clock * 0.9) * 0.15
+	# Người trước còn đặt tay trên máy thì máy chưa xoay. Tới lượt mình thì về chỗ ngay, kẻo bấm trượt nút đang chạy.
+	var mine: bool = _machine_user == _my_id_or_neg()
+	var speed: float = clampf(delta * (MY_TURN_AIM_SPEED if mine else 9.0), 0.0, 1.0)
+	var held: bool = false
+	for id: int in _avatars:
+		var player: Avatar = _avatars[id]
+		held = held or (not mine and id != _machine_user and player.is_touching())
+	for machine: Node3D in [jaw_view, box_view, doll_view, simon_view, wire_view]:
+		if machine != null and not held:
+			machine.position = machine.position.lerp(_machine_at, speed)
+			machine.rotation.y = lerp_angle(machine.rotation.y, _machine_yaw, speed)
 	if camera != null:
+		camera.position = CAMERA_POS + FAINT_DROP * _faint
+		camera.rotation.z = FAINT_ROLL * _faint
 		if _shake > 0.001:
-			var offset: Vector3 = Vector3(sin(_clock * 73.0), cos(_clock * 61.0), 0.0) * _shake * 0.25
-			camera.position = CAMERA_POS + offset
+			camera.position += Vector3(sin(_clock * 73.0), cos(_clock * 61.0), 0.0) * _shake * 0.25
 			_shake = maxf(_shake - delta * 1.2, 0.0)
-		elif camera.position != CAMERA_POS:
-			camera.position = CAMERA_POS
+		_yaw = lerpf(_yaw, _look * LOOK_YAW, clampf(delta * 5.0, 0.0, 1.0))
+		camera.rotation.y = -_yaw
+
+
+## Chỉ ghi vị trí chuột để quay đầu; không nuốt sự kiện.
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and not _wire_dragging:
+		var motion: InputEventMouseMotion = event
+		var side: float = motion.position.x / get_viewport().get_visible_rect().size.x * 2.0 - 1.0
+		_look = clampf(signf(side) * (absf(side) - LOOK_EDGE) / (1.0 - LOOK_EDGE), minf(signf(side), 0.0), maxf(signf(side), 0.0))
 
 
 func _auto_play_remote() -> void:

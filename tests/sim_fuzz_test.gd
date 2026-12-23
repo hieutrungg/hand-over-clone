@@ -91,7 +91,7 @@ func _check_final_state(engine: RuleEngine, seed_value: int) -> bool:
 		_report(false, "không đúng một người thắng (seed %d)" % seed_value)
 		ok = false
 	for p: PlayerState in engine.match_state.players:
-		var sane: bool = p.lives >= 0 and p.lives <= 3 and p.alive == (p.lives > 0) and p.alive != p.ghost
+		var sane: bool = p.lives >= 0 and p.lives <= 2 and p.alive == (p.lives > 0) and p.alive != p.ghost
 		if not sane:
 			_report(false, "trạng thái người chơi %d sai: lives=%d alive=%s ghost=%s (seed %d)" % [p.id, p.lives, p.alive, p.ghost, seed_value])
 			ok = false

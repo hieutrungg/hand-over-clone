@@ -7,7 +7,7 @@ Bản dựng đầu tiên của game party kinh dị 2-5 người, làm bằng G
 ## Có gì trong bản này
 - **5 máy chơi:** Jaw (hàm răng, tránh nút mìn), Simon (nhớ chuỗi đèn màu, sai là mất mạng), Box (quay tay để tăng áp suất, găng đấm bật ra), Buzz Wire (dẫn vòng dọc dây điện, chạm là mất mạng), Doll (búp bê đèn xanh đèn đỏ, cử động lúc đỏ là bị bắt). Có chế độ **Xoay vòng**: mỗi vòng một máy. Phòng chờ chỉnh được số mạng, giờ lượt, bật/tắt thẻ Trap và Event.
 - **Chơi nhiều người:** 2-5 người qua mạng (mã phòng 6 ký tự), hoặc chơi một mình với bot.
-- **Luật chung:** 3 mạng (mất mạng thì mất dần hai bàn tay), 26 thẻ bài (bẫy, câm lặng, trộm bài, Event như đứa trẻ, nhện, xạ thủ...), người bị loại thành ma và có thể thì thầm.
+- **Luật chung:** 2 mạng là 2 bàn tay (mất cả hai tay là thua), 26 thẻ bài (bẫy, câm lặng, trộm bài, Event như đứa trẻ, nhện, xạ thủ...), người bị loại thành ma và có thể thì thầm.
 - **Cuối trận:** bảng thống kê (thẻ đã dùng, mạng đã mất, cược của ma đúng hay trật) và đếm ngược 9 giây rồi host kéo cả bàn về phòng chờ.
 - **Độ khó:** 4 mức (thoải mái, bình thường, khó, cực khó).
 - **Ngôn ngữ:** Tiếng Anh và Tiếng Việt (phím L để đổi).

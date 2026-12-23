@@ -6,6 +6,7 @@ signal play_bots
 signal host_requested(player_name: String, port: int)
 signal join_requested(player_name: String, address: String, port: int, code: String)
 signal quit_requested
+signal wardrobe_requested
 signal machine_changed(machine_id: String)
 signal difficulty_changed(level: String)
 
@@ -22,6 +23,7 @@ var _difficulty: String = "normal"
 const LEVELS: Array[String] = ["relaxed", "normal", "hard", "extreme"]
 const MACHINES: Array[String] = ["jaw", "box", "wire", "doll", "simon", "rotate"]
 var _machine: String = "jaw"
+var _wardrobe: Button
 var _host: Button
 var _join: Button
 var _quit: Button
@@ -47,6 +49,7 @@ func _ready() -> void:
 	_name_edit = _field(column, "Player")
 	_machine_btn = _button(column, _on_machine)
 	_difficulty_btn = _button(column, _on_difficulty)
+	_wardrobe = _button(column, func() -> void: wardrobe_requested.emit())
 	_bots = _button(column, func() -> void: play_bots.emit())
 	_host = _button(column, _on_host)
 	_port_edit = _field(column, str(Net.DEFAULT_PORT))
@@ -71,7 +74,7 @@ func _field(parent: Control, text: String) -> LineEdit:
 
 func _button(parent: Control, handler: Callable) -> Button:
 	var b: Button = Button.new()
-	b.custom_minimum_size = Vector2(0, 48)
+	b.custom_minimum_size = Vector2(0, 44)
 	b.pressed.connect(handler)
 	parent.add_child(b)
 	return b
@@ -83,6 +86,7 @@ func retranslate() -> void:
 	_port_edit.placeholder_text = EventText.t("UI_PORT")
 	_address_edit.placeholder_text = EventText.t("UI_ADDRESS")
 	_code_edit.placeholder_text = EventText.t("UI_ROOM_CODE_INPUT")
+	_wardrobe.text = EventText.t("UI_WARDROBE")
 	_bots.text = EventText.t("UI_PLAY_BOTS")
 	_machine_btn.text = EventText.t("UI_MACHINE") % EventText.t("MACHINE_" + _machine.to_upper())
 	_difficulty_btn.text = EventText.t("UI_DIFFICULTY") % EventText.t("LEVEL_" + _difficulty.to_upper())

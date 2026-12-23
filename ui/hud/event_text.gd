@@ -85,6 +85,12 @@ static func card_name(registry: CardRegistry, card_id: String, colored: bool = t
 	return "[color=%s]%s[/color]" % [group_color(def.group), label]
 
 
+## Nhắc tác dụng của thẻ ngay dưới dòng "dùng thẻ".
+static func _card_note(registry: CardRegistry, card_id: String) -> String:
+	var def: CardDef = registry.get_def(StringName(card_id)) if registry != null else null
+	return "" if def == null else "\n   [color=#a8a8a8]%s[/color]" % t(def.desc_key)
+
+
 static func _name(ctx: Dictionary, player_id: int) -> String:
 	var names: Dictionary = Ser.get_dict(ctx, "names")
 	return "[b]%s[/b]" % str(names.get(player_id, "?"))
@@ -115,8 +121,9 @@ static func format(e: GameEvent, ctx: Dictionary) -> String:
 		GameEvent.CARD_USED:
 			var used: String = card_name(registry, Ser.get_string(d, "card_id"))
 			if d.has("copied"):
-				return t("MSG_CARD_USED_COPY") % [who, used, card_name(registry, Ser.get_string(d, "copied"))]
-			return t("MSG_CARD_USED") % [who, used]
+				var copied: String = Ser.get_string(d, "copied")
+				return t("MSG_CARD_USED_COPY") % [who, used, card_name(registry, copied)] + _card_note(registry, copied)
+			return t("MSG_CARD_USED") % [who, used] + _card_note(registry, Ser.get_string(d, "card_id"))
 		GameEvent.BUTTON_PRESSED:
 			var key: String = "MSG_BUTTON_MINE" if Ser.get_string(d, "result") == "mine" else "MSG_BUTTON_SAFE"
 			return t(key) % [who, Ser.get_int(d, "index") + 1]

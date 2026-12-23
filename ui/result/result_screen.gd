@@ -12,6 +12,7 @@ var _stats: Label
 var _countdown: Label
 var _button: Button
 var _remaining: float = 0.0
+var _reveal: Tween = null
 
 
 func _ready() -> void:
@@ -66,8 +67,28 @@ func show_result(winner_name: String, human_won: bool, rounds: int, stats_text: 
 	_button.text = EventText.t("UI_PLAY_AGAIN")
 
 
+## Chờ `delay` giây cho người thua gục xuống rồi bảng mới hiện dần; trong lúc đó nút chưa bấm được.
+func reveal(delay: float) -> void:
+	_end_reveal()
+	modulate.a = 0.0
+	_button.disabled = true
+	_reveal = create_tween()
+	_reveal.tween_interval(delay)
+	_reveal.tween_property(self, "modulate:a", 1.0, 0.4)
+	_reveal.tween_callback(_end_reveal)
+
+
+func _end_reveal() -> void:
+	if _reveal != null:
+		_reveal.kill()
+	modulate.a = 1.0
+	_button.disabled = false
+
+
 func hide_result() -> void:
 	visible = false
+	if _button != null:
+		_end_reveal()
 	_remaining = 0.0
 	if _countdown != null:
 		_countdown.text = ""
@@ -105,6 +126,7 @@ func press_play_again() -> void:
 
 ## Thông báo thay cho kết quả (ví dụ mất kết nối).
 func show_message(text: String) -> void:
+	_end_reveal()
 	visible = true
 	_title.text = EventText.t("UI_RESULT_TITLE")
 	_winner.text = text

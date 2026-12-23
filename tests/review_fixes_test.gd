@@ -1,6 +1,6 @@
 extends TestRunner
 ## Các lỗi tìm thấy khi review (T-1102): giờ chọn thẻ, giờ của Wire, thời gian chờ khi chơi một mình,
-## tay mất đúng bên, ma mờ đi, thống kê đủ người, phòng chờ vừa cửa sổ mặc định.
+## tay mất đúng bên, người bị loại gục xuống bàn, thống kê đủ người, phòng chờ vừa cửa sổ mặc định.
 
 var _balance: Dictionary = {}
 var _registry: CardRegistry
@@ -17,6 +17,15 @@ func _ready() -> void:
 	_test_stats()
 	await _test_avatar()
 	await _test_lobby_fits()
+	await _test_touch()
+	await _test_reach_all()
+	_test_two_hands()
+	_test_known_buttons()
+	await _test_draft_swap()
+	await _test_my_turn_aim()
+	await _test_locked_card()
+	_test_look_network()
+	await _test_wardrobe_screen()
 	finish()
 
 
@@ -92,7 +101,7 @@ func _test_stats() -> void:
 	scene._refresh()
 	var text: String = scene._stats_text(scene._view())
 	check(text.split("\n").size() == 3 and text.contains("You: 0 cards"), "thống kê có đủ mọi người (%s)" % text)
-	check(text.contains("Bot 1: 0 cards used / 3 lives lost"), "bị Event loại thì tính mất cả 3 mạng")
+	check(text.contains("Bot 1: 0 cards used / 2 lives lost"), "bị Event loại thì tính mất cả 2 mạng")
 	scene.draft.set_timer(12.3)
 	check(scene.draft._sub.text.contains("13"), "màn chọn thẻ hiện giây còn lại")
 	scene.queue_free()
@@ -101,7 +110,7 @@ func _test_stats() -> void:
 func _test_avatar() -> void:
 	var avatar: Avatar = Avatar.new()
 	add_child(avatar)
-	avatar.build("X", Color.RED, true, 0)
+	avatar.build("X", Color.RED, true, Wardrobe.default_for(0))
 	var skeleton: Skeleton3D = avatar._find_skeleton(avatar._model)
 	var joints: Array[Vector3] = []
 	for bone: String in ["thigh_l", "calf_l", "foot_l"]:
@@ -144,11 +153,18 @@ func _test_avatar() -> void:
 	check(left_up and right_up, "67: hai tay nhấp nhô luân phiên")
 	await get_tree().create_timer(2.2).timeout
 	check(is_equal_approx(avatar._hands[0].position.y, Avatar.HAND_REST_Y) and is_equal_approx(avatar._hands[1].position.y, Avatar.HAND_REST_Y), "67: xong thì hai tay về bàn")
-	var meshes: Array[Node] = avatar._model.find_children("*", "MeshInstance3D", true, false)
+	var head_at: Callable = func() -> Vector3:
+		return avatar.to_local(rig.to_global(rig.get_bone_global_pose(rig.find_bone("Head")).origin))
+	var seated: Vector3 = head_at.call()
 	avatar.apply_state("X", 2, false, false)
-	check(not meshes.is_empty() and (meshes[0] as MeshInstance3D).transparency > 0.5, "ma thì mô hình mờ đi")
+	await get_tree().create_timer(1.2).timeout
+	var down: Vector3 = head_at.call()
+	check(down.y < seated.y - 0.3 and down.y > 0.9 and down.z < seated.z - 0.1, "mất hai tay: gục xuống mặt bàn (%s -> %s)" % [seated, down])
 	avatar.apply_state("X", 0, true, false)
-	check((meshes[0] as MeshInstance3D).transparency == 0.0, "ván mới thì hết mờ")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var up: Vector3 = head_at.call()
+	check(up.distance_to(seated) < 0.05, "ván mới thì ngồi dậy (%.3f)" % up.distance_to(seated))
 	avatar.queue_free()
 
 
@@ -189,3 +205,223 @@ func _test_elimination_reason() -> void:
 		else:
 			events.append_array(session.step_bot())
 	check(reasons.has("lives") and not reasons.has("mine"), "Box: không ai bị loại vì mìn (%s)" % str(reasons))
+
+
+## Tay chạm máy (T-1106): ngón tay tới đúng điểm, mất tay này thì dùng tay kia, xong thì về chỗ cũ.
+func _test_touch() -> void:
+	var target: Node3D = Node3D.new()
+	target.position = Vector3(-0.2, 1.15, -0.55)
+	add_child(target)
+	for show_body: bool in [true, false]:
+		var avatar: Avatar = Avatar.new()
+		add_child(avatar)
+		avatar.build("X", Color.RED, show_body, Wardrobe.sanitize({"body": 1, "hair": 3, "top": 3, "bottom": 2, "shoes": 1}, 0))
+		var rig: Skeleton3D = avatar._skeleton
+		for lost: int in 2:
+			avatar.apply_state("X", lost, true, false)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var wrist: int = rig.find_bone("hand_" + Avatar.SIDES[lost])
+			# Đo ngoài khung xương: thân nhấp nhô theo nhịp thở, bàn tay thì đứng yên trên bàn.
+			var before: Vector3 = rig.to_global(rig.get_bone_global_pose(wrist).origin)
+			avatar.touch(target, Vector3.ZERO, 0.5, false)
+			await get_tree().create_timer(0.45).timeout
+			var tip: Vector3 = rig.to_global(rig.get_bone_global_pose(rig.find_bone("index_04_leaf_" + Avatar.SIDES[lost])).origin)
+			var arm: Array[Vector3] = []
+			for bone: String in ["upperarm_", "lowerarm_", "hand_"]:
+				arm.append(rig.get_bone_global_pose(rig.find_bone(bone + Avatar.SIDES[lost])).origin)
+			var grown: float = arm[0].distance_to(arm[1]) + arm[1].distance_to(arm[2]) - rig.get_bone_rest(wrist).origin.length() - rig.get_bone_rest(rig.find_bone("lowerarm_" + Avatar.SIDES[lost])).origin.length()
+			check(absf(grown) < 0.01, "tay không bị kéo dài (%.3f)" % grown)
+			check(tip.distance_to(target.position) < 0.08, "tay %d chạm điểm (thân %s, lệch %.3f)" % [lost, show_body, tip.distance_to(target.position)])
+			await get_tree().create_timer(1.0).timeout
+			var drift: float = rig.to_global(rig.get_bone_global_pose(wrist).origin).distance_to(before)
+			check(avatar._touch_weight == 0.0 and drift < 0.03, "chạm xong tay %d về chỗ cũ (%.3f)" % [lost, drift])
+		avatar.queue_free()
+	target.queue_free()
+
+
+## Ghế nào cũng với tới mọi nút, tay quay, vòng dây.
+func _test_reach_all() -> void:
+	for id: String in ["jaw", "box", "wire", "doll", "simon"]:
+		var scene: TableScene = (load("res://game/table.tscn") as PackedScene).instantiate() as TableScene
+		scene.machine_id = id
+		scene.player_count = 5
+		add_child(scene)
+		scene.start_game()
+		scene._paused = true
+		await get_tree().process_frame
+		var spots: Array[Node3D] = []
+		var offset: Vector3 = Vector3.ZERO
+		match id:
+			"jaw":
+				offset = Vector3(0, 0.1, 0)
+				for i: int in [0, scene.jaw_view.cols - 1, scene.jaw_view.button_count() - 1]:
+					spots.append(scene.jaw_view.button_node(i))
+			"box":
+				spots.append(scene.box_view.handle_node())
+			"wire":
+				spots.append(scene.wire_view.handle_node())
+			"doll":
+				offset = Vector3(0, 0.08, 0)
+				spots.append(scene.doll_view.button_node())
+			"simon":
+				offset = Vector3(0, 0.06, 0)
+				for c: int in 4:
+					spots.append(scene.simon_view.pad_node(c))
+		var worst: float = 0.0
+		for player: int in range(1, 5):
+			var avatar: Avatar = scene._avatars[player]
+			var rig: Skeleton3D = avatar._skeleton
+			scene._machine_user = player
+			scene._aim_machine(avatar.rotation.y, false)
+			for machine: Node3D in [scene.jaw_view, scene.box_view, scene.wire_view, scene.doll_view, scene.simon_view]:
+				machine.position = scene._machine_at
+				machine.rotation.y = scene._machine_yaw
+			for spot: Node3D in spots:
+				avatar.touch(spot, offset, 5.0, false)
+				avatar._touch_weight = 1.0
+				avatar._touch_point = spot.to_global(offset)
+				await get_tree().process_frame
+				await get_tree().process_frame
+				var side: String = Avatar.SIDES[avatar._touch_hand]
+				var tip: Vector3 = rig.to_global(rig.get_bone_global_pose(rig.find_bone("index_04_leaf_" + side)).origin)
+				worst = maxf(worst, tip.distance_to(spot.to_global(offset)))
+			avatar._touch_hold = 0.0
+			avatar._touch_weight = 0.0
+		check(worst < 0.1, "%s: ghế nào cũng với tới (hụt %.3f)" % [id, worst])
+		scene.queue_free()
+		await get_tree().process_frame
+
+
+func _test_two_hands() -> void:
+	var engine: RuleEngine = _engine()
+	var p: PlayerState = engine.match_state.player_by_id(1)
+	var events: Array[GameEvent] = []
+	engine._lose_life(p, 1, "mine", events)
+	check(p.alive and p.hands_lost == 1, "mất một tay thì vẫn chơi")
+	engine._lose_life(p, 1, "mine", events)
+	check(not p.alive and p.hands_lost == 2, "mất cả hai tay là thua")
+
+
+## Gỡ mìn thì nút đang biết là mìn thành an toàn; Quét không chỉ lại nút đã biết.
+func _test_known_buttons() -> void:
+	var stale: int = 0
+	var repeated: int = 0
+	for s: int in 40:
+		var jaw: JawMachine = JawMachine.new()
+		jaw.reset_round(Rng.new(s), 1, 3, {"rows": 2, "cols": 2, "mines": 2})
+		jaw.begin_turn(0)
+		var ctx: Dictionary = {"player": 0}
+		for i: int in 4:
+			jaw.apply_card(&"hint" if i < 2 else &"scan", ctx)
+		var known: Dictionary = Ser.get_dict(jaw.private_view(0), "known")
+		repeated += 1 if known.size() < 4 else 0
+		jaw.apply_card(&"removal", ctx)
+		known = Ser.get_dict(jaw.private_view(0), "known")
+		for key: String in known:
+			if (str(known[key]) == "mine") != jaw.mine_indices().has(key.to_int()):
+				stale += 1
+	check(repeated == 0, "Quét/Gợi ý luôn cho biết nút mới (%d lần lặp)" % repeated)
+	check(stale == 0, "Gỡ mìn: dấu mìn đã biết được cập nhật (%d sai)" % stale)
+
+
+## Đủ số thẻ rồi bấm thẻ khác, ở bên nào cũng vậy: thẻ mới thay thẻ chọn sớm nhất.
+func _test_draft_swap() -> void:
+	var draft: DraftScreen = DraftScreen.new()
+	draft.registry = _registry
+	add_child(draft)
+	draft.show_pick([&"scan", &"hint", &"pass", &"reset"] as Array[StringName], 2)
+	for i: int in [0, 1, 3]:
+		draft.toggle_card(i)
+	check(draft.selected_indices() == [1, 3] and draft.confirm_enabled(), "bấm thẻ bên phải thì đổi được (%s)" % str(draft.selected_indices()))
+	draft.toggle_card(0)
+	check(draft.selected_indices() == [0, 3], "bấm thẻ bên trái thì đổi được (%s)" % str(draft.selected_indices()))
+	draft.toggle_card(3)
+	check(draft.selected_indices() == [0] and not draft.confirm_enabled(), "bấm lại thì bỏ chọn")
+	draft.queue_free()
+	await get_tree().process_frame
+
+
+## Tới lượt mình thì máy phải về chỗ ngay dù người trước còn đặt tay trên nút, kẻo bấm trượt.
+func _test_my_turn_aim() -> void:
+	var scene: TableScene = (load("res://game/table.tscn") as PackedScene).instantiate() as TableScene
+	scene.machine_id = "jaw"
+	scene.player_count = 4
+	add_child(scene)
+	scene.start_game()
+	scene._paused = true
+	await get_tree().process_frame
+	var other: Avatar = scene._avatars[2]
+	scene._machine_user = 2
+	scene._aim_machine(other.rotation.y, false)
+	other.touch(scene.jaw_view.button_node(0), Vector3.ZERO, 0.25, false)
+	await get_tree().create_timer(0.6).timeout
+	check(absf(wrapf(scene.jaw_view.rotation.y, -PI, PI)) > 1.0 and other.is_touching(), "máy đang quay về đối thủ")
+	scene.session.engine.phase = RuleEngine.Phase.TURN
+	scene.session.engine.match_state.round_state.active_player = 0
+	scene._refresh()
+	await get_tree().create_timer(0.3).timeout
+	var off: float = absf(wrapf(scene.jaw_view.rotation.y, -PI, PI))
+	check(off < 0.02, "0,3 giây sau khi tới lượt mình thì nút đứng yên đúng chỗ (lệch %.3f rad)" % off)
+	scene.queue_free()
+
+
+## Thẻ đang khóa vẫn bấm được và nói lý do thay vì im lặng.
+func _test_locked_card() -> void:
+	TranslationServer.set_locale("vi")
+	var scene: TableScene = (load("res://game/table.tscn") as PackedScene).instantiate() as TableScene
+	scene.player_count = 3
+	add_child(scene)
+	scene.set_process(false)
+	var engine: RuleEngine = scene.session.engine
+	engine.phase = RuleEngine.Phase.TURN
+	engine.match_state.round_state.active_player = 1
+	engine.match_state.player_by_id(0).cards = [&"reset"]
+	scene._refresh()
+	var button: Button = scene.hud._hand_box.get_child(0) as Button
+	check(not button.disabled and button.modulate.a < 1.0, "thẻ chưa dùng được thì mờ nhưng vẫn bấm được")
+	button.pressed.emit()
+	check(scene.hud._prompt.text == EventText.t("ERR_NOT_YOUR_TURN"), "bấm thẻ khi chưa tới lượt thì báo lý do")
+	check(engine.match_state.player_by_id(0).cards.size() == 1, "thẻ không bị mất")
+	scene.queue_free()
+	await get_tree().process_frame
+
+
+## Ngoại hình đi qua mạng: dữ liệu bậy bị sửa về mặc định, dữ liệu đúng tới được mọi người.
+func _test_look_network() -> void:
+	var sent: Array[Dictionary] = []
+	var host: HostSession = HostSession.create(_balance, _registry, 3)
+	host.send = func(_peer: int, msg: Dictionary) -> void: sent.append(msg)
+	host.add_host("H", {"body": 1, "hair": 2, "top": 3})
+	host.handle(2, NetProtocol.make(NetProtocol.JOIN, {"name": "B", "code": host.code, "look": {"body": 99, "hair": -4, "top": "x", "bottom": 2, "evil": 1}}))
+	var members: Array = Ser.get_array(sent[sent.size() - 1], "members")
+	var first: Dictionary = members[0]
+	var second: Dictionary = members[1]
+	check(Ser.get_int(Ser.get_dict(first, "look"), "top") == 3, "ngoại hình của host tới phòng chờ")
+	var look: Dictionary = Ser.get_dict(second, "look")
+	var expected: Dictionary = Wardrobe.default_for(1)
+	expected["bottom"] = 2
+	check(look == expected, "ngoại hình bậy bị sửa về mặc định (%s)" % str(look))
+
+
+func _test_wardrobe_screen() -> void:
+	TranslationServer.set_locale("vi")
+	var screen: WardrobeScreen = WardrobeScreen.new()
+	add_child(screen)
+	screen.look = Wardrobe.default_for(0)
+	screen.choose("body", 1)
+	check(Ser.get_int(screen.look, "hair") == Wardrobe.HAIR_LONG, "đổi sang nữ thì tóc dài")
+	screen.choose("hair", 0)
+	screen.choose("body", 0)
+	check(Ser.get_int(screen.look, "hair") == 0, "đã tự chọn tóc thì đổi giới tính không ghi đè")
+	for key: String in Wardrobe.OPTIONS:
+		var count: int = Wardrobe.OPTIONS[key]
+		for i: int in count:
+			screen.choose(key, i)
+			check(EventText.t("WARD_%s" % key.to_upper()) != "WARD_%s" % key.to_upper(), "có chữ cho %s" % key)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var bodies: Array[Button] = screen._buttons["body"]
+	var shop: Control = bodies[0].get_parent().get_parent() as Control
+	check(shop.get_combined_minimum_size().y <= 608.0, "cửa hàng vừa cửa sổ 648px (%.0f)" % shop.get_combined_minimum_size().y)
+	screen.queue_free()

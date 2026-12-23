@@ -89,7 +89,7 @@ func _test_match_state() -> void:
 	var m1: MatchState = _make_match(123)
 	var m2: MatchState = _make_match(123)
 	check(m1.players.size() == 3, "3 players created")
-	check(m1.players[0].lives == 3, "lives from balance.json")
+	check(m1.players[0].lives == 2, "lives from balance.json")
 	check(m1.players[2].seat == 2, "seat assigned")
 	check(_json(m1.serialize()) == _json(m2.serialize()), "same inputs -> identical serialized JSON")
 	m1.players[1].cards.append(&"scan")

@@ -15,7 +15,7 @@ signal closed(reason: String)
 var send: Callable = Callable()
 var player_name: String = ""
 var room_code: String = ""
-## Danh sách phòng chờ: [{name, ready, host}]
+## Danh sách phòng chờ: [{name, ready, host, look}]
 var lobby: Array[Dictionary] = []
 var max_players: int = 5
 var lobby_machine: String = "jaw"
@@ -33,9 +33,9 @@ var view_serial: int = 0
 var _view_time_ms: int = 0
 
 
-func join(p_name: String, code: String) -> void:
+func join(p_name: String, code: String, look: Dictionary = {}) -> void:
 	player_name = p_name
-	_send(NetProtocol.make(NetProtocol.JOIN, {"name": p_name, "code": code}))
+	_send(NetProtocol.make(NetProtocol.JOIN, {"name": p_name, "code": code, "look": look}))
 
 
 func set_ready(ready: bool) -> void:

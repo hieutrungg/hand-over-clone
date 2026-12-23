@@ -210,10 +210,10 @@ func _test_engine_cards() -> void:
 	var p: int = h.active_player()
 	_give(h, p, [&"heal", &"heal"])
 	var pl: PlayerState = h.match_state.player_by_id(p)
-	pl.lives = 2
+	pl.lives = 1
 	pl.hands_lost = 1
 	h.apply({"type": "use_card", "player": p, "card_id": "heal"})
-	check(pl.lives == 3 and pl.hands_lost == 0, "Heal hồi 1 mạng và 1 tay")
+	check(pl.lives == 2 and pl.hands_lost == 0, "Heal hồi 1 mạng và 1 tay")
 
 	# Thẻ Jaw không dùng được ở Box.
 	var j: RuleEngine = _engine(15)

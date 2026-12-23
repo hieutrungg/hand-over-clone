@@ -13,6 +13,8 @@ var _sub: Label
 var _cards_row: HBoxContainer
 var _confirm: Button
 var _toggles: Array[Button] = []
+## Chỉ số thẻ đang chọn, theo thứ tự bấm.
+var _order: Array[int] = []
 var _need: int = 0
 var _mode: String = "hidden"
 
@@ -89,10 +91,10 @@ func show_pick(offered: Array[StringName], need: int) -> void:
 	_confirm.text = EventText.t("UI_CONFIRM")
 	for id: StringName in offered:
 		var toggle: Button = _card_view(id, true)
-		toggle.toggled.connect(func(_on: bool) -> void: _on_toggled())
+		toggle.toggled.connect(_on_card_toggled.bind(_toggles.size()))
 		_toggles.append(toggle)
 		_cards_row.add_child(toggle)
-	_on_toggled()
+	_update_confirm()
 
 
 func show_waiting() -> void:
@@ -133,17 +135,25 @@ func confirm_enabled() -> bool:
 
 func _clear() -> void:
 	_toggles.clear()
+	_order.clear()
 	for child: Node in _cards_row.get_children():
 		_cards_row.remove_child(child)
 		child.queue_free()
 
 
-func _on_toggled() -> void:
+func _on_card_toggled(on: bool, index: int) -> void:
+	_order.erase(index)
+	if on:
+		_order.append(index)
+	if _order.size() > _need:
+		# Quá số lượng: thẻ vừa bấm thay cho thẻ chọn sớm nhất.
+		var oldest: int = _order.pop_front()
+		_toggles[oldest].set_pressed_no_signal(false)
+	_update_confirm()
+
+
+func _update_confirm() -> void:
 	var chosen: Array[int] = selected_indices()
-	if chosen.size() > _need:
-		# Quá số lượng: bỏ chọn thẻ cuối cùng vừa bấm.
-		_toggles[chosen[chosen.size() - 1]].set_pressed_no_signal(false)
-		chosen = selected_indices()
 	_title.text = EventText.t("UI_DRAFT_TITLE") % [chosen.size(), _need]
 	_confirm.disabled = chosen.size() != _need
 

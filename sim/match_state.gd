@@ -12,7 +12,7 @@ static func create(p_settings: Dictionary, names: Array[String], p_seed: int) ->
 	var m: MatchState = MatchState.new()
 	m.settings = p_settings.duplicate(true)
 	m.rng_seed = p_seed
-	var lives: int = Ser.get_int(p_settings, "lives", 3)
+	var lives: int = Ser.get_int(p_settings, "lives", 2)
 	for i: int in names.size():
 		var p: PlayerState = PlayerState.new()
 		p.id = i

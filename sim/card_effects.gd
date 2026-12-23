@@ -217,7 +217,7 @@ static func _pass(user: PlayerState) -> void:
 
 
 static func _max_lives(cc: CardContext) -> int:
-	return Ser.get_int(cc.match_state.settings, "lives", 3)
+	return Ser.get_int(cc.match_state.settings, "lives", 2)
 
 
 static func _heal(cc: CardContext, user: PlayerState) -> void:

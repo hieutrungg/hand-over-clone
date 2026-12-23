@@ -253,13 +253,13 @@ func _test_defense_cards() -> void:
 	# heal
 	var c4: CardContext = _ctx()
 	var hurt: PlayerState = _player(c4, 0)
-	hurt.lives = 2
+	hurt.lives = 1
 	hurt.hands_lost = 1
 	_give(c4, 0, [&"heal", &"heal"])
 	_play(c4, 0, &"heal")
-	check(hurt.lives == 3 and hurt.hands_lost == 0, "heal: +1 life and restores a hand")
+	check(hurt.lives == 2 and hurt.hands_lost == 0, "heal: +1 life and restores a hand")
 	_play(c4, 0, &"heal")
-	check(hurt.lives == 3, "heal: no effect at full health")
+	check(hurt.lives == 2, "heal: no effect at full health")
 
 	# removal
 	var c5: CardContext = _ctx(4)

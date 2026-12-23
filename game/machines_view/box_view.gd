@@ -10,7 +10,7 @@ const GAUGE_POS: Vector3 = Vector3(0.6, 0.86, 0.3)
 ## Mặt tay quay và đồng hồ nghiêng về phía người nhìn cho dễ đọc.
 const MOUNT_TILT: float = 0.55
 const GLOVE_REST: float = 0.25
-const GLOVE_OUT: float = 1.9
+const GLOVE_OUT: float = 1.85
 const COLOR_BASE: Color = Color(0.22, 0.21, 0.23)
 const COLOR_BRASS: Color = Color(0.72, 0.55, 0.22)
 const COLOR_GLOVE: Color = Color(0.78, 0.08, 0.08)
@@ -19,6 +19,7 @@ const NEEDLE_LEFT: float = 1.05
 const NEEDLE_RIGHT: float = -1.05
 
 var _wheel: Node3D
+var _handle: Node3D
 var _needle: Node3D
 var _lamp: MeshInstance3D
 var _lamp_material: StandardMaterial3D
@@ -70,6 +71,7 @@ func _build() -> void:
 	handle.material_override = _solid(Color(0.55, 0.12, 0.1))
 	handle.position = Vector3(0.22, 0, 0.12)
 	_wheel.add_child(handle)
+	_handle = handle
 	_crank_body = StaticBody3D.new()
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	var box_shape: BoxShape3D = BoxShape3D.new()
@@ -287,6 +289,9 @@ func punch(world_direction: Vector3) -> void:
 		return
 	_punch_tween = create_tween()
 	_punch_tween.tween_property(_piston, "position:z", -GLOVE_OUT, 0.09).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# Tự thu về: vòng mới có thể bắt đầu ngay trong cùng một bước nên không chờ `ended` được.
+	_punch_tween.tween_interval(0.8)
+	_punch_tween.tween_property(_piston, "position:z", -GLOVE_REST, 0.7)
 
 
 func retract() -> void:
@@ -303,6 +308,11 @@ func retract() -> void:
 
 func glove_extension() -> float:
 	return -_piston.position.z if is_built() else 0.0
+
+
+## Núm tay quay để tay nhân vật nắm.
+func handle_node() -> Node3D:
+	return _handle
 
 
 ## true nếu tia chuột trúng tay quay.

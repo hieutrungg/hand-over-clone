@@ -4,6 +4,9 @@ extends RefCounted
 
 const PATH: String = "user://settings.cfg"
 
+## Ngoại hình đã chọn (xem Wardrobe); rỗng = chưa chọn, dùng mặc định theo ghế.
+static var look: Dictionary = {}
+
 
 static func load_and_apply() -> void:
 	var cfg: ConfigFile = ConfigFile.new()
@@ -13,6 +16,9 @@ static func load_and_apply() -> void:
 	if saved is float or saved is int:
 		var level: float = saved
 		set_volume(level)
+	var saved_look: Variant = cfg.get_value("player", "look", {})
+	if saved_look is Dictionary:
+		look = saved_look
 	var locale_value: Variant = cfg.get_value("ui", "locale", "")
 	var locale: String = locale_value if locale_value is String else ""
 	if locale == "en" or locale == "vi":
@@ -34,4 +40,5 @@ static func save() -> void:
 	var cfg: ConfigFile = ConfigFile.new()
 	cfg.set_value("audio", "volume", volume())
 	cfg.set_value("ui", "locale", TranslationServer.get_locale().substr(0, 2))
+	cfg.set_value("player", "look", look)
 	cfg.save(PATH)
