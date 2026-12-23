@@ -77,7 +77,7 @@ func build(view: Dictionary) -> void:
 	_puzzle = Ser.get_string(view, "puzzle")
 	_tolerance = Ser.get_float(view, "tolerance", 0.045)
 
-	MachineParts.pedestal(self, 2.5, 1.6)
+	MachineParts.pedestal(self, 2.5, 1.6, Color(0.36, 0.24, 0.06))
 	_hinge = Node3D.new()
 	_hinge.position = Vector3(0, 0.3, HINGE_Z)
 	_hinge.rotation.x = TILT
@@ -85,8 +85,14 @@ func build(view: Dictionary) -> void:
 	_board = Node3D.new()
 	_board.position = Vector3(0, 0, -HINGE_Z)
 	_hinge.add_child(_board)
-	MachineParts.box(_board, Vector3(2.3, 0.05, 1.5), Vector3(0, -0.01, 0), MachineParts.metal(MachineParts.DARK_STEEL, 0.5))
-	MachineParts.box(_board, Vector3(2.15, 0.02, 1.35), Vector3(0, 0.02, 0), MachineParts.mat(Color(0.05, 0.04, 0.04), 0.1, 0.95))
+	MachineParts.box(_board, Vector3(2.3, 0.05, 1.5), Vector3(0, -0.01, 0), MachineParts.metal(MachineParts.BRASS, 0.4))
+	MachineParts.box(_board, Vector3(2.15, 0.02, 1.35), Vector3(0, 0.02, 0), MachineParts.worn(Color(0.075, 0.06, 0.055), 0.0, 0.5, 0.0))
+	# Lưới kẻ mờ như bảng thí nghiệm điện.
+	var line: StandardMaterial3D = MachineParts.mat(Color(0.16, 0.13, 0.1), 0.0, 0.8)
+	for k: int in 9:
+		MachineParts.box(_board, Vector3(0.005, 0.004, 1.3), Vector3((float(k) - 4.0) * 0.25, 0.031, 0), line)
+	for k: int in 5:
+		MachineParts.box(_board, Vector3(2.1, 0.004, 0.005), Vector3(0, 0.031, (float(k) - 2.0) * 0.25), line)
 	MachineParts.corner_bolts(_board, 2.3, 1.5, 0.03, 0.07, 0.03)
 	var frame_xf: Transform3D = _hinge.transform * _board.transform
 	for sx: int in [-1, 1]:
@@ -109,27 +115,27 @@ func build(view: Dictionary) -> void:
 		var joint: MeshInstance3D = MachineParts.sphere(_board, WIRE_RADIUS, pts[i], _wire_mat)
 		joint.name = "Joint"
 	if not pts.is_empty():
-		var peg_mat: StandardMaterial3D = MachineParts.metal(MachineParts.BRASS, 0.4)
+		var peg_mat: ShaderMaterial = MachineParts.metal(MachineParts.BRASS, 0.4)
+		var ceramic: StandardMaterial3D = _ceramic()
 		for i: int in range(0, pts.size(), 6):
 			var low: Vector3 = Vector3(pts[i].x, 0.02, pts[i].z)
 			MachineParts.beam(_board, low, pts[i], 0.008, peg_mat)
+			MachineParts.cyl(_board, 0.026, 0.05, low + Vector3(0, 0.025, 0), ceramic, 0.018, 14)
 		_build_post(pts[0], true)
 		_build_post(pts[pts.size() - 1], false)
 
 	_marker = MachineParts.cyl(_board, 0.07, 0.01, Vector3(0, WIRE_Y, 0), MachineParts.mat(COLOR_TARGET, 0.0, 0.4, 3.0))
 	_ring = Node3D.new()
 	_board.add_child(_ring)
-	var ring_mat: StandardMaterial3D = MachineParts.metal(Color(0.8, 0.8, 0.85), 0.25)
-	var torus: TorusMesh = TorusMesh.new()
+	var ring_mat: ShaderMaterial = MachineParts.worn(Color(0.62, 0.62, 0.66), 0.85, 0.25, 0.0)
 	var inner: float = _tolerance * SCALE_XY
-	torus.inner_radius = inner
-	torus.outer_radius = inner + 0.06
-	var torus_node: MeshInstance3D = MeshInstance3D.new()
-	torus_node.mesh = torus
-	torus_node.material_override = ring_mat
-	_ring.add_child(torus_node)
-	MachineParts.beam(_ring, Vector3(inner + 0.02, 0, 0), Vector3(inner + 0.3, 0.2, 0.0), 0.025, MachineParts.mat(Color(0.12, 0.09, 0.07), 0.0, 0.85))
-	_handle = MachineParts.cyl(_ring, 0.05, 0.28, Vector3(inner + 0.4, 0.27, 0), MachineParts.mat(Color(0.5, 0.08, 0.06), 0.0, 0.6), -1.0, 12)
+	MachineParts.ring(_ring, inner, inner + 0.06, Vector3.ZERO, ring_mat)
+	MachineParts.beam(_ring, Vector3(inner + 0.02, 0, 0), Vector3(inner + 0.3, 0.2, 0.0), 0.018, ring_mat)
+	# Cán gỗ tiện có khâu đồng.
+	_handle = MachineParts.lathe(_ring, PackedVector2Array([
+		Vector2(0.03, -0.15), Vector2(0.042, -0.12), Vector2(0.036, -0.08), Vector2(0.052, 0), Vector2(0.05, 0.08), Vector2(0.058, 0.13), Vector2(0.04, 0.16), Vector2(0, 0.168),
+	]), Vector3(inner + 0.4, 0.27, 0), MachineParts.worn(Color(0.36, 0.05, 0.04), 0.0, 0.35, 0.0), 20, true)
+	MachineParts.cyl(_handle, 0.036, 0.04, Vector3(0, -0.155, 0), MachineParts.metal(MachineParts.BRASS, 0.35), -1.0, 16)
 	_handle.rotation.z = -1.0
 	if not pts.is_empty():
 		_ring_target = pts[0]
@@ -142,14 +148,21 @@ func _build_post(at: Vector3, is_start: bool) -> void:
 	var holder: Node3D = Node3D.new()
 	holder.position = Vector3(at.x, 0.0, at.z)
 	_board.add_child(holder)
-	MachineParts.cyl(holder, 0.11, 0.24, Vector3(0, 0.12, 0), MachineParts.metal(MachineParts.DARK_STEEL, 0.5), 0.09)
-	MachineParts.cyl(holder, 0.125, 0.03, Vector3(0, 0.0, 0), MachineParts.metal(MachineParts.BRASS, 0.35))
+	# Sứ cách điện ba tầng.
+	MachineParts.lathe(holder, PackedVector2Array([
+		Vector2(0.115, 0), Vector2(0.115, 0.05), Vector2(0.07, 0.07), Vector2(0.1, 0.09), Vector2(0.1, 0.12), Vector2(0.06, 0.14), Vector2(0.085, 0.16), Vector2(0.085, 0.19), Vector2(0.05, 0.21), Vector2(0.05, 0.24),
+	]), Vector3(0, 0.02, 0), _ceramic(), 28)
+	MachineParts.cyl(holder, 0.13, 0.03, Vector3(0, 0.03, 0), MachineParts.metal(MachineParts.BRASS, 0.35))
 	var lamp: StandardMaterial3D = MachineParts.mat(COLOR_DONE if is_start else COLOR_WIRE, 0.0, 0.3, 1.8)
 	MachineParts.sphere(holder, 0.06, Vector3(0, 0.27, 0), lamp)
 	if is_start:
 		_start_lamp = lamp
 	else:
 		_end_lamp = lamp
+
+
+static func _ceramic() -> StandardMaterial3D:
+	return MachineParts.mat(Color(0.62, 0.58, 0.5), 0.0, 0.15)
 
 
 ## `view` = machine.public_view(). Dựng lại khi đổi puzzle.

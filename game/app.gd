@@ -122,7 +122,10 @@ func show_menu(message: String = "") -> void:
 func _open_wardrobe() -> void:
 	var screen: WardrobeScreen = WardrobeScreen.new()
 	_layer.add_child(screen)
-	screen.closed.connect(screen.queue_free)
+	screen.closed.connect(func() -> void:
+		screen.queue_free()
+		if _menu != null:
+			_menu.stage.refresh_look())
 
 
 func _drop_net() -> void:

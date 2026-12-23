@@ -21,9 +21,9 @@ CARD_MIX_UP_DESC,Shuffle which unpressed buttons are mines. Pressed buttons stay
 CARD_RESET,Reset,Đặt lại
 CARD_RESET_DESC,Pick the next player at random. It can be you.,Chọn ngẫu nhiên người kế tiếp. Có thể là bạn.
 CARD_RETURN,Return,Hoàn thẻ
-CARD_RETURN_DESC,The next card you play comes back to your hand. Not Return or Event.,Thẻ kế tiếp bạn chơi quay về tay. Không dùng với Return và Event.
+CARD_RETURN_DESC,The next card you play comes back to your hand. Not Return or Event.,Thẻ kế tiếp bạn chơi quay về tay. Không dùng với Hoàn thẻ và Sự kiện.
 CARD_MIMIC,Mimic,Sao chép
-CARD_MIMIC_DESC,Copy the card that was just played. Cannot copy Mimic.,Sao chép thẻ vừa được chơi. Không chép được Mimic.
+CARD_MIMIC_DESC,Copy the card that was just played. Cannot copy Mimic.,Sao chép thẻ vừa được chơi. Không chép được thẻ Sao chép.
 CARD_BOUND,Bound,Trói
 CARD_BOUND_DESC,The next player cannot skip their turn. Their Pass does nothing.,Người kế không thể bỏ lượt. Thẻ Bỏ lượt của họ vô hiệu.
 CARD_SILENCE,Silence,Câm lặng
@@ -63,7 +63,6 @@ HUD_DIRECTION_CW,Direction: clockwise,Chiều: kim đồng hồ
 HUD_DIRECTION_CCW,Direction: counter-clockwise,Chiều: ngược kim đồng hồ
 HUD_LAST_CARD,Last card: %s,Thẻ vừa chơi: %s
 HUD_NONE,none,chưa có
-HUD_PLAYER_ROW,%s | Lives %d | Cards %d,%s | Mạng %d | Thẻ %d
 HUD_GHOST,ghost,bóng ma
 HUD_YOU,you,bạn
 HUD_PRESSES,Presses %d/%d,Đã bấm %d/%d
@@ -272,3 +271,11 @@ WARD_BOTTOM_2,Trousers,Quần dài
 WARD_SHOES_0,Barefoot,Chân trần
 WARD_SHOES_1,Shoes,Đi giày
 HUD_SIMON_WAIT,Wait for the lights to finish then press,Chờ đèn nháy xong rồi hãy bấm
+UI_PLAY_FRIENDS,Play with friends,Chơi cùng bạn bè
+UI_SETTINGS,Settings,Cài đặt
+UI_PICK_MACHINE,Machine,Chọn máy
+UI_PICK_LEVEL,Difficulty,Độ khó
+UI_START,Start,Bắt đầu
+UI_HOST_TITLE,Open your own room,Mở phòng mới
+UI_JOIN_TITLE,Or join a friend's room,Hoặc vào phòng của bạn bè
+UI_MACHINE_ROTATE,Rotate,Xoay vòng

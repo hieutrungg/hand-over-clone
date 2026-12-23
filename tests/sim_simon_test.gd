@@ -11,6 +11,8 @@ func _ready() -> void:
 	_test_machine_alone()
 	_test_wrong_and_end()
 	_test_cards()
+	_test_reported_length()
+	_test_bots_use_cards()
 	_test_engine()
 	_test_full_matches()
 	_test_sanitize()
@@ -146,6 +148,37 @@ func _test_sanitize() -> void:
 	var ok: Dictionary = NetProtocol.sanitize_command({"type": "press", "input": {"action": "press", "color": 2}})
 	check(not ok.is_empty() and Ser.get_int(Ser.get_dict(ok, "input"), "color") == 2, "lệnh bấm màu qua bộ lọc")
 	check(NetProtocol.sanitize_command({"type": "press", "input": {"action": "auto_run"}}).is_empty(), "client không gửi được auto_run")
+
+
+## Nhật ký báo đúng số màu người chơi vừa bấm khi có Stretch/Shorten.
+func _test_reported_length() -> void:
+	var m: SimonMachine = _machine()
+	m.apply_card(&"stretch", {"player": 0, "target": 1})
+	m.begin_turn(1)
+	var expected: int = m.base_length() + 1
+	var last: TurnResult = null
+	for color: int in m.sequence():
+		last = m.handle_input(1, {"action": "press", "color": color})
+		for e: GameEvent in last.events:
+			check(Ser.get_int(e.data, "length") == expected, "%s báo chuỗi %d màu" % [e.type, expected])
+	check(not last.continues and m.base_length() == expected, "xong lượt kéo dài thì chuỗi gốc chỉ thêm một màu")
+
+
+func _test_bots_use_cards() -> void:
+	var used: Dictionary = {}
+	for s: int in 40:
+		var engine: RuleEngine = _engine(s)
+		var bot: BotBrain = BotBrain.new(BotBrain.BASIC, s)
+		var events: Array[GameEvent] = engine.start_match()
+		for step: int in 400:
+			for e: GameEvent in events:
+				if e.type == GameEvent.CARD_USED:
+					used[Ser.get_string(e.data, "card_id")] = true
+			if engine.phase == RuleEngine.Phase.MATCH_OVER:
+				break
+			events = engine.apply(bot.command_for(engine, BotBrain.who_must_act(engine)))
+	for id: String in ["shorten", "stretch", "echo"]:
+		check(used.has(id), "bot có dùng thẻ %s" % id)
 
 
 func _test_cards() -> void:

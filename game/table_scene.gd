@@ -33,7 +33,6 @@ const SEAT_RADIUS: float = 0.815
 const MY_SEAT_RADIUS: float = 0.79
 const SEAT_SCALE: float = 0.95
 const MY_SEAT_SCALE: float = 0.95
-const LAMP_BASE: float = 2.2
 const WIRE_SEND_INTERVAL: float = 0.04
 ## Mắt của người chơi (góc nhìn thứ nhất), nhổm lên một chút để thấy hết mặt máy.
 const CAMERA_POS: Vector3 = Vector3(0, 1.63, 1.33)
@@ -69,7 +68,7 @@ var _machine_user: int = -1
 ## Hướng muốn quay đầu (-1 trái, 1 phải) và góc đang quay.
 var _look: float = 0.0
 var _yaw: float = 0.0
-var lamp: OmniLight3D
+var lamp: RoomLamp
 var sfx: Sfx
 ## Máy khách tự chơi bằng ViewBot (chạy thử nhiều bản, không cần người).
 var auto_remote: bool = false
@@ -153,43 +152,7 @@ func _load_json(path: String) -> Dictionary:
 # ---------------------------------------------------------------- dựng cảnh
 
 func _build_world() -> void:
-	var env: Environment = Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.04, 0.03, 0.03)
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.35, 0.3, 0.3)
-	env.ambient_light_energy = 0.7
-	Atmosphere.configure(env)
-	var world_env: WorldEnvironment = WorldEnvironment.new()
-	world_env.environment = env
-	add_child(world_env)
-
-	lamp = OmniLight3D.new()
-	lamp.position = Vector3(0, 3.6, 0)
-	lamp.light_color = Color(1.0, 0.82, 0.55)
-	lamp.light_energy = LAMP_BASE
-	lamp.omni_range = 11.0
-	add_child(lamp)
-
-	Atmosphere.build_room(self)
-	Atmosphere.build_dust(self)
-	var table_model: Node3D = Props.load_model(Props.TABLE)
-	if table_model != null:
-		table_model.scale = Vector3(1.25, 0.85, 1.25)
-		add_child(table_model)
-	else:
-		var top: MeshInstance3D = MeshInstance3D.new()
-		var cylinder: CylinderMesh = CylinderMesh.new()
-		cylinder.top_radius = 0.875
-		cylinder.bottom_radius = 0.875
-		cylinder.height = 0.1
-		top.mesh = cylinder
-		top.material_override = _solid(Color(0.36, 0.24, 0.15))
-		top.position = Vector3(0, 0.72, 0)
-		add_child(top)
-		_add_box(Vector3(0.5, 0.7, 0.5), Vector3(0, 0.35, 0), Color(0.25, 0.16, 0.1))
-	_add_lanterns()
-	_add_box(Vector3(0.5, 0.7, 0.5), Vector3(0, 0.35, 0), Color(0.25, 0.16, 0.1))
+	lamp = Atmosphere.build_stage(self)
 
 	jaw_view = JawView.new()
 	jaw_view.position = Vector3(0, TABLE_TOP, 0)
@@ -229,34 +192,6 @@ func _build_world() -> void:
 	camera.fov = CAMERA_FOV
 	add_child(camera)
 	camera.look_at(CAMERA_LOOK)
-
-
-## Hai đèn lồng đặt trên bàn (mô hình CC0); thiếu file thì bỏ qua.
-func _add_lanterns() -> void:
-	for x: float in [-1.0, 1.0]:
-		var lantern: Node3D = Props.load_model(Props.LANTERN)
-		if lantern == null:
-			return
-		lantern.position = Vector3(x, 0.0, -2.3)
-		lantern.scale = Vector3(3.0, 3.0, 3.0)
-		add_child(lantern)
-
-
-func _add_box(size: Vector3, pos: Vector3, color: Color) -> void:
-	var m: MeshInstance3D = MeshInstance3D.new()
-	var box: BoxMesh = BoxMesh.new()
-	box.size = size
-	m.mesh = box
-	m.material_override = _solid(color)
-	m.position = pos
-	add_child(m)
-
-
-func _solid(color: Color) -> StandardMaterial3D:
-	var m: StandardMaterial3D = StandardMaterial3D.new()
-	m.albedo_color = color
-	m.roughness = 0.85
-	return m
 
 
 func _build_ui() -> void:
@@ -458,10 +393,11 @@ func _refresh() -> void:
 
 func _sync_machine(view: GameView) -> void:
 	var id: String = view.machine_id()
-	box_view.visible = id == "box"
-	wire_view.visible = id == "wire"
-	doll_view.visible = id == "doll"
-	simon_view.visible = id == "simon"
+	var views: Dictionary[String, Node3D] = {"box": box_view, "wire": wire_view, "doll": doll_view, "simon": simon_view}
+	for key: String in views:
+		views[key].visible = key == id
+		# Máy ẩn vẫn còn vùng bấm chặn tia chuột; tắt hẳn node thì vùng đó rời khỏi không gian vật lý.
+		views[key].process_mode = Node.PROCESS_MODE_INHERIT if key == id else Node.PROCESS_MODE_DISABLED
 	if id == "box" or id == "wire" or id == "doll" or id == "simon":
 		jaw_view.clear()
 		if id == "box":
@@ -1021,9 +957,7 @@ func _flicker_lamp() -> void:
 func _animate_atmosphere(delta: float) -> void:
 	_clock += delta
 	if lamp != null:
-		var sway: float = 1.0 + 0.05 * sin(_clock * 7.3) + 0.03 * sin(_clock * 17.1 + 1.3)
-		lamp.light_energy = LAMP_BASE * _lamp_scale * sway
-		lamp.position.x = sin(_clock * 0.9) * 0.15
+		lamp.flicker(_clock, _lamp_scale)
 	# Người trước còn đặt tay trên máy thì máy chưa xoay. Tới lượt mình thì về chỗ ngay, kẻo bấm trượt nút đang chạy.
 	var mine: bool = _machine_user == _my_id_or_neg()
 	var speed: float = clampf(delta * (MY_TURN_AIM_SPEED if mine else 9.0), 0.0, 1.0)

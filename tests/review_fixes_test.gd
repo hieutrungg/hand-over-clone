@@ -13,6 +13,9 @@ func _ready() -> void:
 	_test_elimination_reason()
 	_test_draft_keep_timeout()
 	_test_wire_limit()
+	_test_cards_before_action()
+	_test_banned_redraw()
+	_test_jaw_difficulty()
 	_test_solo_cooldown()
 	_test_stats()
 	await _test_avatar()
@@ -22,6 +25,7 @@ func _ready() -> void:
 	_test_two_hands()
 	_test_known_buttons()
 	await _test_draft_swap()
+	await _test_hidden_machines_do_not_block()
 	await _test_my_turn_aim()
 	await _test_locked_card()
 	_test_look_network()
@@ -36,6 +40,51 @@ func _engine(overrides: Dictionary = {}) -> RuleEngine:
 	var engine: RuleEngine = RuleEngine.create(settings, names, 5, _registry)
 	engine.start_match()
 	return engine
+
+
+## Đã động vào máy thì hết pha thẻ, kể cả thao tác chưa xong lượt.
+func _test_cards_before_action() -> void:
+	for id: String in ["wire", "doll", "simon", "box"]:
+		var engine: RuleEngine = _engine({"machine": id})
+		engine.advance_time(Ser.get_float(_balance, "draft_seconds") + 1.0)
+		var who: int = engine.active_player()
+		var me: PlayerState = engine.match_state.player_by_id(who)
+		me.cards = [&"pass"]
+		check(GameView.from_engine(engine, who).playable == [&"pass"], "%s: đầu lượt dùng được thẻ" % id)
+		var input: Dictionary = {"action": "crank"}
+		if id == "wire":
+			var at: Vector2 = (engine.machine as WireMachine).ring_position()
+			input = {"action": "move", "x": at.x + 0.01, "y": at.y}
+		elif id == "doll":
+			input = {"action": DollMachine.ACTION_ADVANCE}
+		elif id == "simon":
+			input = {"action": "press", "color": (engine.machine as SimonMachine).sequence()[0]}
+		engine.apply({"type": "press", "player": who, "input": input})
+		check(engine.active_player() == who, "%s: lượt chưa xong" % id)
+		check(GameView.from_engine(engine, who).playable.is_empty(), "%s: thao tác dở dang thì thẻ bị khóa" % id)
+		engine.apply({"type": "use_card", "player": who, "card_id": "pass"})
+		check(engine.last_error == "card_phase_over" and me.cards.size() == 1, "%s: không bỏ lượt giữa chừng được" % id)
+
+
+## Phòng tắt Trap/Event thì Shuffle và Replacement cũng không bốc ra.
+func _test_banned_redraw() -> void:
+	var engine: RuleEngine = _engine({"traps_enabled": false, "events_enabled": false})
+	engine.advance_time(Ser.get_float(_balance, "draft_seconds") + 1.0)
+	var leaked: int = 0
+	for i: int in 200:
+		var me: PlayerState = engine.match_state.player_by_id(0)
+		me.cards = [&"replacement", &"pass", &"pass", &"pass"]
+		CardEffects.play(engine.cc, 0, &"replacement")
+		leaked += me.cards.count(&"trap") + me.cards.count(&"event")
+	check(leaked == 0, "thẻ bị tắt không lọt vào tay (%d)" % leaked)
+
+
+func _test_jaw_difficulty() -> void:
+	var expected: Dictionary = {"relaxed": 1, "normal": 1, "hard": 2, "extreme": 3}
+	for level: String in expected:
+		var engine: RuleEngine = _engine({"machine": "jaw", "difficulty_level": level})
+		var mines: int = expected[level]
+		check((engine.machine as JawMachine).mine_indices().size() == mines, "Jaw mức %s có %d mìn" % [level, mines])
 
 
 func _test_draft_timeout() -> void:
@@ -364,6 +413,52 @@ func _test_my_turn_aim() -> void:
 	var off: float = absf(wrapf(scene.jaw_view.rotation.y, -PI, PI))
 	check(off < 0.02, "0,3 giây sau khi tới lượt mình thì nút đứng yên đúng chỗ (lệch %.3f rad)" % off)
 	scene.queue_free()
+
+
+## Vùng bấm của máy đang ẩn không được chặn chuột của máy đang chơi.
+func _test_hidden_machines_do_not_block() -> void:
+	for id: String in ["jaw", "box", "doll", "simon"]:
+		var scene: TableScene = (load("res://game/table.tscn") as PackedScene).instantiate() as TableScene
+		scene.machine_id = id
+		add_child(scene)
+		scene.start_game()
+		# Dừng cảnh để máy đứng yên, quay mặt về ghế của mình.
+		scene.set_process(false)
+		for view: Node3D in [scene.jaw_view, scene.box_view, scene.doll_view, scene.simon_view]:
+			view.rotation.y = 0.0
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		var total: int = 0
+		var hits: int = 0
+		var targets: Array[Node3D] = []
+		match id:
+			"jaw":
+				for i: int in scene.jaw_view.button_count():
+					targets.append(scene.jaw_view.button_node(i))
+			"box":
+				targets.append(scene.box_view.handle_node())
+			"doll":
+				targets.append(scene.doll_view.button_node())
+			"simon":
+				for c: int in 4:
+					targets.append(scene.simon_view.pad_node(c))
+		for i: int in targets.size():
+			var at: Vector2 = scene.camera.unproject_position(targets[i].global_position + Vector3(0, 0.05, 0))
+			var hit: bool = false
+			match id:
+				"jaw":
+					hit = scene.jaw_view.button_index_at(scene.camera, at) == i
+				"box":
+					hit = scene.box_view.crank_hit_at(scene.camera, at)
+				"doll":
+					hit = scene.doll_view.button_hit_at(scene.camera, at)
+				"simon":
+					hit = scene.simon_view.color_hit_at(scene.camera, at) == i
+			total += 1
+			hits += int(hit)
+		check(hits == total and total > 0, "%s: chuột bấm trúng mọi nút (%d/%d)" % [id, hits, total])
+		scene.queue_free()
+		await get_tree().process_frame
 
 
 ## Thẻ đang khóa vẫn bấm được và nói lý do thay vì im lặng.

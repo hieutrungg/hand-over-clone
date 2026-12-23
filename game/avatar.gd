@@ -139,7 +139,8 @@ func build(p_name: String, color: Color, show_body: bool, look: Dictionary) -> v
 	_label = Label3D.new()
 	_label.text = p_name
 	_label.font_size = 48
-	_label.pixel_size = 0.0036
+	_label.fixed_size = true
+	_label.pixel_size = 0.0011
 	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_label.no_depth_test = true
 	_label.position = Vector3(0, LABEL_Y, 0.45)

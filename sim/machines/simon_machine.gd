@@ -132,7 +132,7 @@ func _press(player_id: int, color: int) -> TurnResult:
 	if color != expected:
 		return _wrong(player_id, expected, color)
 	_index += 1
-	result.events.append(GameEvent.make(GameEvent.SIMON_PRESS, {"player": player_id, "color": color, "index": _index, "length": _sequence.size()}))
+	result.events.append(GameEvent.make(GameEvent.SIMON_PRESS, {"player": player_id, "color": color, "index": _index, "length": _turn_seq.size()}))
 	if _index < _turn_seq.size():
 		result.continues = true
 		return result
@@ -140,10 +140,9 @@ func _press(player_id: int, color: int) -> TurnResult:
 
 
 func _complete(player_id: int, result: TurnResult) -> TurnResult:
-	var done_len: int = _sequence.size()
-	result.events.append(GameEvent.make(GameEvent.SIMON_DONE, {"player": player_id, "length": done_len}))
+	result.events.append(GameEvent.make(GameEvent.SIMON_DONE, {"player": player_id, "length": _turn_seq.size()}))
 	_index = 0
-	if done_len >= max_len:
+	if _sequence.size() >= max_len:
 		_ended = true
 		result.ended_round = true
 		return result

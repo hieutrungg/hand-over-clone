@@ -28,7 +28,9 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 18)
 	add_child(column)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 44)
+	_title.add_theme_font_size_override("font_size", 46)
+	_title.add_theme_font_override("font", UiStyle.serif())
+	_title.add_theme_color_override("font_color", UiStyle.GOLD)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_title)
 	_winner = Label.new()
@@ -49,6 +51,7 @@ func _ready() -> void:
 	column.add_child(_countdown)
 	_button = Button.new()
 	_button.custom_minimum_size = Vector2(240, 56)
+	UiStyle.paint(_button, UiStyle.RED, UiStyle.BRASS)
 	_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_button.pressed.connect(func() -> void: play_again.emit())
 	column.add_child(_button)

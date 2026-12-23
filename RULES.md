@@ -32,7 +32,7 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Chọn thẻ đầu vòng | Tay trống: chọn `hand_target` trong `offered_cards` thẻ gợi ý. Còn thẻ: KEEP (chọn thêm `hand_target - số thẻ`) hoặc REPLACE (bỏ hết, chọn `hand_target`). Đủ thẻ rồi thì KEEP xong ngay | DEV_SPEC 4.6 [SUY LUẬN] |
 | Hết giờ chọn thẻ | Quá `draft_seconds` (45 giây): ai chưa xong thì KEEP thẻ cũ và được bốc ngẫu nhiên phần thiếu, phát `TurnTimeout`. `turn_seconds <= 0` thì chọn thẻ cũng không giới hạn | Tránh một người bỏ máy làm kẹt cả bàn |
 | Bắt đầu vòng | Chờ mọi người sống chọn xong; người đi đầu ngẫu nhiên mỗi vòng; chiều lượt đặt lại kim đồng hồ; `last_played_card` và `forced_next` xóa | Ghost không chọn thẻ |
-| Pha thẻ | Chỉ trước lần bấm đầu của lượt; tối đa `max_cards_per_turn` | Lệnh sai: `card_phase_over`, `card_limit`, `silenced`... |
+| Pha thẻ | Chỉ trước thao tác đầu của lượt, kể cả thao tác dở dang (một bước Doll, một màu Simon, một đoạn Wire); tối đa `max_cards_per_turn` | Lệnh sai: `card_phase_over`, `card_limit`, `silenced`... |
 | Số lần bấm | 1, hoặc 2 nếu người đó có Double Turn lúc lượt bắt đầu. Đủ số lần thì lượt tự kết thúc (không cần lệnh `end_turn`) | Mìn ở lần bấm đầu kết thúc vòng, không bấm lần hai |
 | Pass | Dùng xong là kết thúc lượt ngay, không bấm. Bị Bound thì thẻ vẫn mất nhưng lượt không kết thúc | GS 5.2 |
 | Thứ tự khi bấm | Rescue → Trap → mìn. Rescue chỉ tiêu hao khi bấm trúng mìn: không mất mạng nhưng vòng vẫn kết thúc | GS 5.3 mục 6 |
@@ -54,6 +54,7 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Tình huống | Cách chốt | Ghi chú |
 |---|---|---|
 | Số nút, số mìn | Lưới `jaw.rows × jaw.cols` (mặc định 3×6), `jaw.mines` mìn | GS 12G: chưa đếm chính xác trong video |
+| Độ khó | `jaw.extra_mines`: Khó +1 mìn, Cực khó +2 mìn; Thoải mái giống Bình thường (1 mìn là ít nhất) | Các máy khác vẫn dùng hệ số `difficulty` |
 | Mìn thêm cuối trận | Còn ≤ `jaw.endgame_extra_mine_at` người sống thì +1 mìn lúc reset vòng | Mặc định 2: trận 2 người luôn 2 mìn |
 | Số mìn tối đa | Luôn còn ít nhất 1 nút an toàn lúc reset | |
 | Bấm mìn | `damage = 1`, vòng kết thúc, nút hiện là mìn | Rescue/Trap do RuleEngine xử lý trên `TurnResult` |
@@ -66,3 +67,9 @@ Nơi ghi các quyết định luật mà GS đánh dấu [ĐỀ XUẤT] hoặc [
 | Hết hạn Scan/Hint | Xóa ở `begin_turn` của lượt kế tiếp và khi Mix-Up | |
 | Reverse | Máy chỉ phát `DirectionChanged` với chiều mới (đảo chiều lượt quanh bàn); RuleEngine ghi vào `RoundState.direction` | |
 | Thẻ nào do máy xử lý | `supports_card` chỉ liệt kê thẻ máy tự áp; thẻ cấp luật (Silence, Pass...) do RuleEngine | Thẻ nào chia cho máy nào do `cards.json` (T-103) |
+
+## Máy Wire
+
+| Tình huống | Cách chốt | Ghi chú |
+|---|---|---|
+| Đi tắt sang nhánh dây bên cạnh | Vòng chỉ bám đoạn dây trong ±`wire.max_skip` quanh tiến độ hiện tại; băng ngang góc nhọn sang nhánh kia là chạm dây | Cắt góc nhỏ khi đi dọc dây vẫn được |

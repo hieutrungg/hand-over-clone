@@ -31,7 +31,9 @@ func _ready() -> void:
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 36)
+	_title.add_theme_font_size_override("font_size", 38)
+	_title.add_theme_font_override("font", UiStyle.serif())
+	_title.add_theme_color_override("font_color", UiStyle.GOLD)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_title)
 	_help = RichTextLabel.new()
@@ -58,6 +60,7 @@ func _ready() -> void:
 func _button(parent: Control, handler: Callable) -> Button:
 	var b: Button = Button.new()
 	b.custom_minimum_size = Vector2(0, 46)
+	UiStyle.paint(b, UiStyle.INK, UiStyle.BRASS)
 	b.pressed.connect(handler)
 	parent.add_child(b)
 	return b

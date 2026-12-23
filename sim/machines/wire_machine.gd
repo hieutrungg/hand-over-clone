@@ -17,6 +17,8 @@ const REACH_EPS: float = 0.015
 var tolerance: float = 0.045
 var max_step: float = 0.05
 var checkpoint_length: float = 0.55
+## Vòng chỉ "dính" vào đoạn dây cách tiến độ hiện tại tối đa chừng này, nên không nhảy tắt sang nhánh dây bên cạnh.
+var max_skip: float = 0.14
 var bot_touch_chance: float = 0.2
 var damage_on_touch: int = 1
 ## Toạ độ điểm trong balance.json là số nguyên (đơn vị 1/points_unit) để chuyển JSON không lệch bit.
@@ -45,6 +47,7 @@ func reset_round(rng: Rng, round_index: int, _player_count: int, cfg: Dictionary
 	tolerance = Ser.get_float(cfg, "tolerance", 0.045)
 	max_step = Ser.get_float(cfg, "max_step", 0.05)
 	checkpoint_length = Ser.get_float(cfg, "checkpoint_length", 0.55)
+	max_skip = Ser.get_float(cfg, "max_skip", 0.14)
 	bot_touch_chance = Ser.get_float(cfg, "bot_touch_chance", 0.2)
 	damage_on_touch = maxi(Ser.get_int(cfg, "lives_lost_on_touch", 1), 1)
 	points_unit = maxf(Ser.get_float(cfg, "points_unit", 1.0), 1.0)
@@ -173,13 +176,17 @@ func _point_at(s: float) -> Vector2:
 	return _points[0]
 
 
-## Điểm gần nhất trên dây: {"dist": khoảng cách, "s": độ dài cung}.
-func _closest(p: Vector2) -> Dictionary:
+## Điểm gần nhất trên đoạn dây quanh `around` (± max_skip): {"dist": khoảng cách, "s": độ dài cung}.
+func _closest(p: Vector2, around: float) -> Dictionary:
 	var best_dist: float = INF
-	var best_s: float = 0.0
+	var best_s: float = around
+	var low: float = around - max_skip
+	var high: float = around + max_skip
 	for i: int in range(1, _points.size()):
-		var a: Vector2 = _points[i - 1]
-		var b: Vector2 = _points[i]
+		if _cum[i] < low or _cum[i - 1] > high:
+			continue
+		var a: Vector2 = _point_at(maxf(_cum[i - 1], low))
+		var b: Vector2 = _point_at(minf(_cum[i], high))
 		var ab: Vector2 = b - a
 		var len2: float = ab.length_squared()
 		var t: float = 0.0 if len2 <= 0.0 else clampf((p - a).dot(ab) / len2, 0.0, 1.0)
@@ -187,7 +194,7 @@ func _closest(p: Vector2) -> Dictionary:
 		var d: float = p.distance_to(q)
 		if d < best_dist:
 			best_dist = d
-			best_s = _cum[i - 1] + sqrt(len2) * t
+			best_s = maxf(_cum[i - 1], low) + sqrt(len2) * t
 	return {"dist": best_dist, "s": best_s}
 
 
@@ -202,13 +209,16 @@ func _move(player_id: int, input: Dictionary) -> TurnResult:
 		step = step.normalized() * max_step
 	var from: Vector2 = _ring
 	var to: Vector2 = from + step
+	var along: float = _progress
 	var count: int = maxi(ceili(step.length() / SAMPLE_STEP), 1)
 	for k: int in range(1, count + 1):
 		var sample: Vector2 = from + step * (float(k) / float(count))
-		if Ser.get_float(_closest(sample), "dist") > tolerance:
+		var near: Dictionary = _closest(sample, along)
+		if Ser.get_float(near, "dist") > tolerance:
 			return _touch(player_id, sample)
+		along = Ser.get_float(near, "s")
 	_ring = to
-	_progress = Ser.get_float(_closest(_ring), "s")
+	_progress = along
 	var result: TurnResult = TurnResult.new()
 	result.continues = true
 	result.events.append(GameEvent.make(GameEvent.WIRE_MOVE, {

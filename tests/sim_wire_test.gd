@@ -12,6 +12,7 @@ func _ready() -> void:
 	_test_walk_along_wire()
 	_test_touch()
 	_test_speed_clamp_no_tunnel()
+	_test_no_shortcut()
 	_test_rounds_and_engine()
 	_test_net_sanitize()
 	_test_full_game_all_bots()
@@ -85,6 +86,32 @@ func _test_touch() -> void:
 	check(not m.handle_input(0, {"action": "nonsense"}).valid, "thao tác lạ bị từ chối")
 	var nan_move: TurnResult = m.handle_input(0, {"action": "move", "x": NAN, "y": 0.2})
 	check(not nan_move.valid, "tọa độ NaN bị từ chối")
+
+
+## Góc nhọn của zigzag: băng ngang sang nhánh bên cạnh là chạm dây; đi dọc dây thì qua được hết mọi puzzle.
+func _test_no_shortcut() -> void:
+	var m: WireMachine = _machine(3)
+	check(m.puzzle_id() == "zigzag", "puzzle 3 là zigzag")
+	var corner: float = Vector2(0.07, 0.12).distance_to(Vector2(0.178, 0.48))
+	while m.progress() < corner - 0.151:
+		var ahead: Vector2 = m.point_at_progress(minf(m.progress() + 0.03, corner - 0.15))
+		m.handle_input(0, {"action": "move", "x": ahead.x, "y": ahead.y})
+	var across: Vector2 = m.point_at_progress(corner + 0.15)
+	var hop: TurnResult = null
+	for k: int in 4:
+		hop = m.handle_input(0, {"action": "move", "x": across.x, "y": across.y})
+		if not hop.continues:
+			break
+	check(hop.damage == 1, "băng tắt qua góc nhọn là chạm dây")
+	for i: int in range(1, 5):
+		var walker: WireMachine = _machine(i)
+		var turns: int = 0
+		var last: TurnResult = null
+		while turns < 20 and (last == null or (last.damage == 0 and not last.ended_round)):
+			walker.begin_turn(0)
+			last = _walk_to_checkpoint(walker)
+			turns += 1
+		check(last.ended_round and last.damage == 0, "đi dọc dây tới hết puzzle %s" % walker.puzzle_id())
 
 
 func _test_speed_clamp_no_tunnel() -> void:

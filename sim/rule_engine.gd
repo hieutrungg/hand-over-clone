@@ -43,6 +43,8 @@ var forced_first_player: int = -1
 var _drafts: Dictionary = {}
 var _played_this_turn: int = 0
 var _presses_done: int = 0
+## Đã có thao tác hợp lệ trong lượt này (kể cả thao tác dở dang chưa tính là một lần bấm).
+var _acted: bool = false
 var _presses_required: int = 1
 var _turn_serial: int = 0
 var _infant_timer: float = 0.0
@@ -94,7 +96,7 @@ static func create(p_settings: Dictionary, names: Array[String], p_seed: int, p_
 	engine.registry = p_registry.without_ids(banned) if not banned.is_empty() else p_registry
 	engine.machine = chosen
 	engine.rng = Rng.new(p_seed)
-	engine.cc = CardContext.make(engine.match_state, chosen, engine.rng, p_registry)
+	engine.cc = CardContext.make(engine.match_state, chosen, engine.rng, engine.registry)
 	engine.match_state.round_state.machine_id = chosen.get_id()
 	return engine
 
@@ -107,6 +109,11 @@ func active_player() -> int:
 
 func presses_done() -> int:
 	return _presses_done
+
+
+## Hết pha thẻ của lượt: đã động vào máy.
+func has_acted() -> bool:
+	return _acted
 
 
 func presses_required() -> int:
@@ -294,10 +301,15 @@ func advance_time(dt: float) -> Array[GameEvent]:
 
 ## Cấu hình của máy hiện tại sau khi áp độ khó (`settings.difficulty_level` tra trong `settings.difficulty`).
 ## Hệ số m > 1 là khó hơn: Box tăng áp nhanh hơn, Doll đổi đèn nhanh và ít nhân nhượng hơn, Wire vòng dây hẹp hơn.
+## Jaw không có hệ số: `jaw.extra_mines` ghi số mìn thêm theo từng mức.
 func machine_config() -> Dictionary:
 	var cfg: Dictionary = Ser.get_dict(match_state.settings, String(machine.get_id())).duplicate(true)
+	var level: String = Ser.get_string(match_state.settings, "difficulty_level", "normal")
+	if machine.get_id() == &"jaw":
+		cfg["mines"] = Ser.get_int(cfg, "mines", 1) + Ser.get_int(Ser.get_dict(cfg, "extra_mines"), level)
+		return cfg
 	var table: Dictionary = Ser.get_dict(match_state.settings, "difficulty")
-	var m: float = maxf(Ser.get_float(table, Ser.get_string(match_state.settings, "difficulty_level", "normal"), 1.0), 0.1)
+	var m: float = maxf(Ser.get_float(table, level, 1.0), 0.1)
 	if is_equal_approx(m, 1.0):
 		return cfg
 	match String(machine.get_id()):
@@ -478,6 +490,7 @@ func _begin_turn(player_id: int, events: Array[GameEvent]) -> void:
 	_turn_serial += 1
 	_played_this_turn = 0
 	_presses_done = 0
+	_acted = false
 	machine.begin_turn(player_id)
 	_presses_required = _required_presses(player)
 	var seconds: float = Ser.get_float(match_state.settings, "turn_seconds", 30.0)
@@ -497,7 +510,7 @@ func _use_card(player: PlayerState, command: Dictionary) -> Array[GameEvent]:
 	var error: String = _turn_error(player)
 	if not error.is_empty():
 		return _fail(error)
-	if _presses_done > 0:
+	if _acted:
 		return _fail("card_phase_over")
 	var card_id: StringName = StringName(Ser.get_string(command, "card_id"))
 	error = CardEffects.check_play(cc, player.id, card_id, _played_this_turn, _int("max_cards_per_turn", 2))
@@ -523,6 +536,7 @@ func _press(player: PlayerState, command: Dictionary) -> Array[GameEvent]:
 	var result: TurnResult = machine.handle_input(player.id, input)
 	if not result.valid:
 		return _fail(result.error)
+	_acted = true
 	var events: Array[GameEvent] = []
 	_resolve_press(player, result, events)
 	return events

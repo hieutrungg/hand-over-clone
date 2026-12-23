@@ -84,7 +84,7 @@ static func _playable_cards(engine: RuleEngine, me: PlayerState) -> Array[String
 	var result: Array[StringName] = []
 	if engine.phase != RuleEngine.Phase.TURN or engine.active_player() != me.id:
 		return result
-	if engine.presses_done() > 0 or engine.infant_target() >= 0:
+	if engine.has_acted() or engine.infant_target() >= 0:
 		return result
 	var max_cards: int = Ser.get_int(engine.match_state.settings, "max_cards_per_turn", 2)
 	for id: StringName in me.cards:

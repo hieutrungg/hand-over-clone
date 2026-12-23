@@ -12,6 +12,7 @@ const CARD_SCORES: Dictionary = {
 	"steal": 5, "removal": 5, "bound": 4, "pass": 5, "sabotage": 4, "shuffle": 3, "reverse": 3,
 	"reset": 3, "mix_up": 2, "mimic": 2, "return": 2, "replacement": 2, "event": 2, "heal": 6,
 	"pressure": 5, "relief": 5, "weaken": 4, "strengthen": 3, "transfer": 4,
+	"shorten": 6, "stretch": 5, "echo": 2,
 }
 
 var kind: String = BASIC
@@ -83,7 +84,7 @@ func _score(id: StringName) -> int:
 
 func _turn_command(engine: RuleEngine, player_id: int) -> Dictionary:
 	var me: PlayerState = engine.match_state.player_by_id(player_id)
-	if engine.presses_done() == 0:
+	if not engine.has_acted():
 		var card: StringName = _choose_card(engine, me)
 		if card != &"":
 			return {"type": "use_card", "player": player_id, "card_id": String(card)}
@@ -132,17 +133,21 @@ func _choose_card_basic(engine: RuleEngine, me: PlayerState, playable: Array[Str
 	for id: StringName in attacks:
 		if rng.chance(0.7):
 			wants.append(id)
-	var box: Dictionary = engine.machine.public_view()
-	if Ser.get_string(box, "id") == "box":
-		var tension: float = Ser.get_float(box, "tension")
-		var limit: float = Ser.get_float(box, "threshold", 40.0)
+	var pub: Dictionary = engine.machine.public_view()
+	if Ser.get_string(pub, "id") == "box":
+		var tension: float = Ser.get_float(pub, "tension")
+		var limit: float = Ser.get_float(pub, "threshold", 40.0)
 		if tension + Ser.get_float(Ser.get_dict(engine.match_state.settings, "box"), "gain", 7.0) * float(engine.presses_required()) >= limit:
 			wants.append(&"relief")
 			wants.append(&"weaken")
 		for id: StringName in [&"pressure", &"transfer", &"strengthen"]:
 			if rng.chance(0.6):
 				wants.append(id)
-	for id: StringName in [&"reverse", &"reset", &"return", &"mimic", &"event"]:
+	if Ser.get_string(pub, "id") == "simon":
+		wants.append(&"shorten")
+		if rng.chance(0.6):
+			wants.append(&"stretch")
+	for id: StringName in [&"reverse", &"reset", &"return", &"mimic", &"event", &"echo"]:
 		if rng.chance(0.2):
 			wants.append(id)
 	if me.cards.size() >= 4 and rng.chance(0.3):
@@ -157,7 +162,9 @@ func _choose_card_basic(engine: RuleEngine, me: PlayerState, playable: Array[Str
 
 ## Số mìn ước lượng còn lại: cấu hình + mìn cuối trận. Bot không biết Sabotage đã thêm bao nhiêu.
 func _mines_estimate(engine: RuleEngine) -> int:
-	var cfg: Dictionary = Ser.get_dict(engine.match_state.settings, "jaw")
+	if engine.machine.get_id() != &"jaw":
+		return 0
+	var cfg: Dictionary = engine.machine_config()
 	var mines: int = Ser.get_int(cfg, "mines", 1)
 	var extra_at: int = Ser.get_int(cfg, "endgame_extra_mine_at", 0)
 	if extra_at > 0 and engine.match_state.alive_players().size() <= extra_at:

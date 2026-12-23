@@ -35,7 +35,9 @@ func _ready() -> void:
 	add_child(column)
 
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 36)
+	_title.add_theme_font_size_override("font_size", 38)
+	_title.add_theme_font_override("font", UiStyle.serif())
+	_title.add_theme_color_override("font_color", UiStyle.GOLD)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_title)
 	_sub = Label.new()
@@ -50,6 +52,7 @@ func _ready() -> void:
 
 	_confirm = Button.new()
 	_confirm.custom_minimum_size = Vector2(220, 52)
+	UiStyle.paint(_confirm, UiStyle.RED, UiStyle.BRASS)
 	_confirm.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_confirm.pressed.connect(_on_confirm)
 	column.add_child(_confirm)
@@ -169,6 +172,7 @@ func _on_confirm() -> void:
 func _choice_button(label_key: String, desc_key: String, choice: String) -> Button:
 	var b: Button = Button.new()
 	b.custom_minimum_size = Vector2(190, 130)
+	UiStyle.paint(b, UiStyle.RED if choice == "KEEP" else UiStyle.INK, UiStyle.BRASS)
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.text = "%s\n%s" % [EventText.t(label_key), EventText.t(desc_key)]
 	b.pressed.connect(func() -> void: choice_made.emit(choice))
@@ -176,21 +180,7 @@ func _choice_button(label_key: String, desc_key: String, choice: String) -> Butt
 
 
 func _card_view(id: StringName, selectable: bool) -> Button:
-	var def: CardDef = registry.get_def(id) if registry != null else null
-	var b: Button = Button.new()
-	b.custom_minimum_size = Vector2(190, 210)
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.toggle_mode = selectable
-	b.focus_mode = Control.FOCUS_ALL if selectable else Control.FOCUS_NONE
-	if not selectable:
-		b.disabled = true
-	if def == null:
-		b.text = String(id)
-		return b
-	b.text = "%s\n\n%s" % [EventText.t(def.name_key), EventText.t(def.desc_key)]
-	var color: Color = Color.html(EventText.group_color(def.group))
-	b.add_theme_color_override("font_color", color)
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_disabled_color", color)
-	b.add_theme_font_size_override("font_size", 15)
-	return b
+	var card: CardButton = CardButton.create(registry, id, Vector2(190, 242), selectable)
+	card.focus_mode = Control.FOCUS_ALL if selectable else Control.FOCUS_NONE
+	card.disabled = not selectable
+	return card
